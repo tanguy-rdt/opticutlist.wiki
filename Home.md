@@ -4,7 +4,7 @@
 
 **From project requirements to a validated cutting plan.**
 
-OptiCutList is an open-source, browser-based workspace for planning rectangular panel cuts. It connects materials, finished parts, physically owned stock, optimization and printable fabrication documents. Business data stays in the browser's IndexedDB; there is no application backend to configure.
+OptiCutList is an open-source, browser-based workspace for planning rectangular panel cuts. It connects materials, finished parts, physically owned stock, optimization and printable fabrication documents. Business data stays in the browser's IndexedDB by default; optional self-hosting uses one shared SQLite database while optimization stays in the browser.
 
 This Wiki is the implementation guide for contributors: find the owning module, understand its invariants, and follow a change safely from UI to persistence.
 
@@ -29,7 +29,7 @@ This Wiki is the implementation guide for contributors: find the owning module, 
 | Area | Guides & references |
 | --- | --- |
 | **Architecture & domain** | [System architecture](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-architecture) · [Entities, ownership & invariants](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-domain-model) |
-| **Data & persistence** | [Persistence overview](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-persistence-and-json) · [IndexedDB tables & transactions](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage) |
+| **Data & persistence** | [Persistence overview](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-persistence-and-json) · [IndexedDB tables & transactions](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage) · [Self-hosted deployment & API](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage#self-hosted-storage) · [Docker & Portainer](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage#standalone-docker-deployment) |
 | **Optimization & inventory** | [Optimization engine](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-optimization) · [Physical stock & offcuts](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-stock-management) |
 | **Application & documents** | [Screens & interactions](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-features) · [Workflow traces](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-workflows) · [Cutting plans & PDF](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-pdf-generation) |
 | **Import & compatibility** | [JSON contracts](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-json-formats) · [Parts import](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-parts-json) · [Stock exchange](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-stock-json-format) |

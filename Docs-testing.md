@@ -31,6 +31,8 @@ npm run test:unit -- src/infrastructure/pdf/__tests__/technical-title-block.spec
 npm test -- src/features/materials/__tests__/MaterialsView.spec.ts
 ```
 
+UI production files now live under `src/ui/`, and worker adapters under `src/infrastructure/optimization/`. Existing tests retain their original locations; imports, mock module targets and two CSS source references follow the moved files. Assertions, fixtures, snapshots and configuration are unchanged. New tests follow the owning layer's colocated convention.
+
 ## Test boundaries
 
 | Area | Representative suites | What they establish |
@@ -42,7 +44,7 @@ npm test -- src/features/materials/__tests__/MaterialsView.spec.ts
 | Persistence | [local-database.spec.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/infrastructure/persistence/__tests__/local-database.spec.ts) | Strict reads/writes, reopen, migrations, transaction rollback |
 | Projects/transfers | [application/projects tests](https://github.com/tanguy-rdt/opticutlist/tree/master/src/application/projects/__tests__) | Ownership, adoption, deletion, atomic import and ID remapping |
 | Inventory | [application/inventory tests](https://github.com/tanguy-rdt/opticutlist/tree/master/src/application/inventory/__tests__) | Provenance, exact source limits, reconciliation/idempotency/conflicts |
-| UI | Feature `__tests__` directories and [shared UI tests](https://github.com/tanguy-rdt/opticutlist/tree/master/src/shared/ui/__tests__) | Scoped workflows, focus/menu/notification states and event isolation |
+| UI | Retained legacy `__tests__` directories and [shared UI tests](https://github.com/tanguy-rdt/opticutlist/tree/master/src/shared/ui/__tests__) | Scoped workflows, focus/menu/notification states and event isolation |
 | PDF | [PDF suites](https://github.com/tanguy-rdt/opticutlist/tree/master/src/infrastructure/pdf/__tests__), [export service tests](https://github.com/tanguy-rdt/opticutlist/tree/master/src/application/export/__tests__) | Validated snapshots, layout, pricing, pagination, bytes and errors |
 
 ## Domain invariant tests
@@ -135,3 +137,9 @@ For Mermaid validation, use a real Mermaid parser when available; balanced fence
 ---
 
 **Continue exploring:** [Safe change recipes](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-maintenance) · [Wiki validation](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-wiki-publishing) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)
+
+## Optional backend regressions
+
+`npm run test:server` runs the new Node-environment tests in [server/__tests__/self-hosted.spec.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/server/__tests__/self-hosted.spec.ts), also included by `npm run test:unit`. They use real temporary SQLite files and loopback HTTP listeners, not IndexedDB substitutes. Coverage includes restart/migration safety, transactional rollback, request deduplication, concurrent stock changes, API security/validation, JSON workflows and repeated reconciliation. Node.js 24+ is required for this server test target. `npm run build:self-hosted` additionally verifies both optional deployment artifacts. Existing browser test assertions, fixtures and configuration remain the regression baseline.
+
+The [paired integration workflows](https://github.com/tanguy-rdt/opticutlist/blob/master/server/__tests__/storage-integration.spec.ts) run identical service operations against real IndexedDB and HTTP/SQLite, including independent clients, reopen/restart, JSON transfers, generated PDF bytes and stock restoration. [API failure tests](https://github.com/tanguy-rdt/opticutlist/blob/master/server/__tests__/http-boundaries.spec.ts) force a mid-purchase SQLite failure and verify complete rollback with sanitized errors. New [transport](https://github.com/tanguy-rdt/opticutlist/blob/master/src/infrastructure/http/__tests__/storage-services.spec.ts) and [startup selection](https://github.com/tanguy-rdt/opticutlist/blob/master/src/app/__tests__/storage-configuration.spec.ts) suites check request timeout/validation, backend-free browser operation and no fallback. These automate persistence/service boundaries; they do not replace manual browser UX checks or browser-driven end-to-end tests.

@@ -46,18 +46,18 @@ Run all four validation commands before committing; see [testing](https://github
 
 | Directory/file | Responsibility |
 | --- | --- |
-| [src/main.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/main.ts) | Composition root: factories, dependency injection and app mount |
-| [src/app](https://github.com/tanguy-rdt/opticutlist/tree/master/src/app) | Shell, router, theme, settings and top-level views |
+| [src/app/main.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/app/main.ts) | Composition root: factories, dependency injection and app mount |
+| [src/app](https://github.com/tanguy-rdt/opticutlist/tree/master/src/app) | Entry point, router, configuration and dependency composition |
 | [src/domain](https://github.com/tanguy-rdt/opticutlist/tree/master/src/domain) | Pure validated models, geometry, cutting trees and optimization |
 | [src/application](https://github.com/tanguy-rdt/opticutlist/tree/master/src/application) | Use cases, repository/worker/PDF ports and business coordination |
 | [src/infrastructure](https://github.com/tanguy-rdt/opticutlist/tree/master/src/infrastructure) | Dexie, JSON adapter and pdf-lib rendering |
-| [src/features](https://github.com/tanguy-rdt/opticutlist/tree/master/src/features) | Project and global Vue workflows; presentation adapters |
-| [src/shared/ui](https://github.com/tanguy-rdt/opticutlist/tree/master/src/shared/ui) | Shared controls, notifications, technical previews and browser helpers |
-| [src/workers](https://github.com/tanguy-rdt/opticutlist/tree/master/src/workers) | Thin optimization worker adapters |
+| [src/ui](https://github.com/tanguy-rdt/opticutlist/tree/master/src/ui) | Project and global Vue workflows; presentation adapters |
+| [src/ui/components/common](https://github.com/tanguy-rdt/opticutlist/tree/master/src/ui/components/common) | Shared controls and technical previews |
+| [src/infrastructure/optimization](https://github.com/tanguy-rdt/opticutlist/tree/master/src/infrastructure/optimization) | Thin optimization worker adapters |
 | [public/materials](https://github.com/tanguy-rdt/opticutlist/tree/master/public/materials) | Local material preview assets and manifest |
 | [docs](https://github.com/tanguy-rdt/opticutlist/wiki/Home) | Developer and portable-format references |
 
-Tests live beside their implementation under `__tests__/*.spec.ts`, rather than in a separate global test package.
+New tests live beside their implementation under `__tests__/*.spec.ts`. Existing UI and worker tests retain their historical locations after this structural move; their module/mock paths follow the new layers.
 
 ## Contribution workflow
 
@@ -79,3 +79,7 @@ Local business data is not a backup. Before testing destructive workflows agains
 ---
 
 **Continue exploring:** [Explore the application](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-features) · [Understand the architecture](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-architecture) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)
+
+## Optional self-hosted development
+
+The default commands above remain browser-only. With Node.js 24+, `npm run build:self-hosted` builds the matching frontend/service and `npm run start:self-hosted` runs both at `http://127.0.0.1:3000/opticutlist/`. See [Self-hosting](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage#self-hosted-storage) for the persistent database path, configuration, API and trusted-environment security limits.

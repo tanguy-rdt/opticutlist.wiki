@@ -10,7 +10,7 @@ The authoritative decisions remain in [ARCHITECTURE.md](https://github.com/tangu
 
 ## Runtime system context
 
-The production artifact is static HTML/CSS/ES modules. Vite's build bundles worker entry points and local PDF.js assets; a static host serves files, not application APIs. Browser origin/profile owns the database. Reload reconstructs state from IndexedDB; no server can recover an evicted origin's records.
+The default production artifact is static HTML/CSS/ES modules. An optional [self-hosted build](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage#self-hosted-storage) serves those assets with a Node HTTP API and shared SQLite persistence; only service execution and storage move to the server. Vite's build bundles worker entry points and local PDF.js assets; a static host serves files, not application APIs. In default browser mode the origin/profile owns the database; reload reconstructs state from IndexedDB and a static host cannot recover evicted records. Self-hosted mode instead reloads shared records from the server API.
 
 ```mermaid
 flowchart TD
@@ -26,7 +26,7 @@ flowchart TD
   App -->|Optional direct favicon request| Supplier[Supplier website origin]
 ```
 
-“No backend” does not mean no network requests: static assets and optional supplier favicons are network resources. Material previews and PDF.js workers are bundled/local paths; no scraping, logo aggregator or remote optimizer participates. Browser-native print/save decisions are outside the application transaction model.
+“Browser-local storage” does not mean no network requests: static assets and optional supplier favicons are network resources. Material previews and PDF.js workers are bundled/local paths; no scraping, logo aggregator or remote optimizer participates. Browser-native print/save decisions are outside the application transaction model.
 
 ### Execution domains and copy boundaries
 
@@ -43,7 +43,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  Bootstrap[main.ts composition root] --> UI[Vue features and application shell]
+  Bootstrap[app/main.ts composition root] --> UI[Vue pages, components and layouts]
   Bootstrap --> Adapters[Dexie / pdf-lib / worker adapters]
   UI --> Application[Application use cases and ports]
   Application --> Domain[Pure domain schemas and algorithms]
@@ -55,10 +55,16 @@ flowchart TD
 - **Domain:** [models](https://github.com/tanguy-rdt/opticutlist/tree/master/src/domain/model), [geometry](https://github.com/tanguy-rdt/opticutlist/tree/master/src/domain/geometry), [cutting-tree](https://github.com/tanguy-rdt/opticutlist/tree/master/src/domain/cutting-tree) and [optimizer](https://github.com/tanguy-rdt/opticutlist/tree/master/src/domain/optimizer). Pure TypeScript; Zod is its only third-party runtime dependency. Schema types are inferred, not maintained as parallel entity interfaces.
 - **Application:** [repository ports](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/persistence/repositories.ts), guarded entity services, transfers, result persistence, inventory reconciliation, worker service and PDF orchestration. These modules coordinate identities and transactions; they do not render Vue or create Dexie databases.
 - **Infrastructure:** [local-database.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/infrastructure/persistence/local-database.ts), [project-json.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/infrastructure/projects/project-json.ts) and [PDF renderers](https://github.com/tanguy-rdt/opticutlist/tree/master/src/infrastructure/pdf). These implement ports using concrete browser/storage/document libraries.
-- **Features:** Vue components and typed injection helpers under [features](https://github.com/tanguy-rdt/opticutlist/tree/master/src/features). Konva and PDF.js belong to presentation, not to domain algorithms. A file named `project-service.ts` in a feature is an injection adapter; the application file with the same name owns business coordination.
-- **Workers:** [handle-optimization-request.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/workers/optimization/handle-optimization-request.ts) validates messages and delegates to domain code. It has no inventory side effects.
+- **UI:** Vue components and typed injection helpers under [UI](https://github.com/tanguy-rdt/opticutlist/tree/master/src/ui). Konva and PDF.js belong to presentation, not to domain algorithms. The UI `use-project-service.ts` is a Vue injection helper; `application/projects/project-service.ts` owns business coordination.
+- **Workers:** [handle-optimization-request.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/infrastructure/optimization/handle-optimization-request.ts) validates messages and delegates to domain code. It has no inventory side effects.
 
-[main.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/main.ts) selects persistence once through [createConfiguredPersistence](https://github.com/tanguy-rdt/opticutlist/blob/master/src/app/persistence.ts), wraps it with guarded catalog/project/stock services, supplies typed injection keys, creates router/Pinia and lazily imports the PDF renderer. Database closing is registered on app unmount. Tests can provide isolated factories instead of inheriting singletons. The existing [Persistence contract](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/persistence/repositories.ts) is backend-neutral; `LocalPersistence` remains a compatibility alias. Unset or `browser` build-time `VITE_STORAGE_MODE` selects Dexie; `server` and unsupported values fail without fallback. Only browser storage is implemented. See [deployment modes and future server requirements](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage#storage-deployment-modes); selecting a mode never migrates or synchronizes data.
+[main.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/app/main.ts) selects service execution once through [createConfiguredStorage](https://github.com/tanguy-rdt/opticutlist/blob/master/src/app/persistence.ts), supplies typed injection keys, creates router/Pinia and lazily imports the PDF renderer. Browser mode closes its database on unmount; server mode calls a fixed HTTP operation whitelist. The existing [Persistence contract](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/persistence/repositories.ts) remains an in-process transaction boundary; `LocalPersistence` is a compatibility alias. Unset/`browser` build-time `VITE_STORAGE_MODE` selects Dexie; `server` selects the optional shared SQLite service, with no fallback or automatic migration. See [Self-hosting](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage#self-hosted-storage) for API, transactions and deployment security.
+
+## UI organization and migration
+
+Production presentation code lives entirely in `src/ui/`: `pages`, `layouts`, `components`, `composables`, `state`, `stores`, `canvas`, `pdf` and `utils`, plus `styles.css`. Component subfolders describe their screen context, but there are no feature packages owning business logic. `src/app` contains bootstrap, routing and configuration only. The optimization worker entry/factory/message adapter lives in `src/infrastructure/optimization`; all placement logic still lives in Domain.
+
+Typed Vue injection helpers belong to UI and are wired by bootstrap; application services do not import them. Pinia notifications and navigation/editor state remain transient. Cross-layer UI imports use the existing `@/` alias, without barrel modules. Existing tests remain at their historical locations; only paths to moved modules/assets change, not assertions or fixtures. Old feature/shared/worker directories therefore contain tests only, not a parallel production organization.
 
 ## Module dependency map and public interfaces
 
@@ -66,15 +72,15 @@ Arrows below mean an import/call dependency, not an inventory write. The depende
 
 ```mermaid
 flowchart TD
-  Main[main.ts] --> Features[features and app]
+  Main[app/main.ts] --> UI[ui presentation layer]
   Main --> Persistence[infrastructure/persistence]
   Main --> Pdf[infrastructure/pdf]
-  Features --> Projects[application/projects]
-  Features --> Catalog[application/catalog]
-  Features --> Inventory[application/inventory]
-  Features --> Plans[application/plans/current-result-service]
-  Features --> OptService[application/optimization]
-  Features --> Export[application/export]
+  UI --> Projects[application/projects]
+  UI --> Catalog[application/catalog]
+  UI --> Inventory[application/inventory]
+  UI --> Plans[application/plans/current-result-service]
+  UI --> OptService[application/optimization]
+  UI --> Export[application/export]
   Plans --> Inventory
   Inventory --> History[application/plans/saved-plan-service]
   Projects --> Catalog
@@ -108,9 +114,9 @@ This graph abstracts individual imports; e.g. project transfers also use saved-p
 
 The composition root supplies **guarded** catalog materials/suppliers/products and StockRepository, not the generic database CRUD ports directly to writable screens. `catalogStockRepositoryKey` is the notable raw read snapshot used by Catalog to describe real stock; explicit purchase creation goes through StockRepository.
 
-Feature injection adapters export a typed `InjectionKey` plus `use...` helper. Required project/Part services throw on missing setup where their helper requires it; optional services expose unavailable states in the consuming UI. Do not replace a missing injected service with a database singleton.
+UI composables export a typed `InjectionKey` plus `use...` helper. Required project/Part services throw on missing setup where their helper requires it; optional services expose unavailable states in the consuming UI. Do not replace a missing injected service with a database singleton.
 
-[ProjectWorkspace.vue](https://github.com/tanguy-rdt/opticutlist/blob/master/src/features/projects/ProjectWorkspace.vue) validates route identity, then supplies `projectIdKey`, project-scoped `partRepositoryKey` and `cuttingWorkspaceStateKey` to children. These scopes prevent a global Part page from accidentally editing another project's entities.
+[ProjectWorkspace.vue](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/layouts/ProjectWorkspace.vue) validates route identity, then supplies `projectIdKey`, project-scoped `partRepositoryKey` and `cuttingWorkspaceStateKey` to children. These scopes prevent a global Part page from accidentally editing another project's entities.
 
 ```mermaid
 flowchart TD
@@ -163,7 +169,7 @@ sequenceDiagram
 | Theme preference | LocalStorage; resolved theme on document root |
 | Last intentional Projects destination and per-project tab | Injected reactive session state |
 
-[cutting-workspace-state.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/features/projects/cutting-workspace-state.ts) shares transient document-readiness/invalidation flags, not the cutting result itself. The shell's [App.vue](https://github.com/tanguy-rdt/opticutlist/blob/master/src/app/App.vue) uses KeepAlive for selected views, preserving their component-owned workspace state across supported navigation. Caching must not cause a stale worker response or queued write to enter another project. Views use revisions/cancellation signals and dispose observers, worker services, PDF previews and canvas stages.
+[cutting-workspace-state.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/state/cutting-workspace-state.ts) shares transient document-readiness/invalidation flags, not the cutting result itself. The shell's [App.vue](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/layouts/App.vue) uses KeepAlive for selected views, preserving their component-owned workspace state across supported navigation. Caching must not cause a stale worker response or queued write to enter another project. Views use revisions/cancellation signals and dispose observers, worker services, PDF previews and canvas stages.
 
 ## Loading and editing a project: actual sequence
 
@@ -197,7 +203,7 @@ sequenceDiagram
 
 ## Persistent changes and reactive drafts
 
-Pinia is available but the only current `defineStore` is [useToastStore](https://github.com/tanguy-rdt/opticutlist/blob/master/src/shared/ui/toast-store.ts). Most UI state is component-owned `ref`, `shallowRef`, `computed` or injected `reactive` state. There is no global entity cache or automatic Dexie liveQuery subscription.
+Pinia is available but the only current `defineStore` is [useToastStore](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/stores/toast-store.ts). Most UI state is component-owned `ref`, `shallowRef`, `computed` or injected `reactive` state. There is no global entity cache or automatic Dexie liveQuery subscription.
 
 Materials autosave illustrates the distinction: selected ID arrays are drafts; saved arrays are the last confirmed snapshot; `dirty` is derived. `save()` serializes through one `pendingSave` Promise, while `persistSelections()` loops until the newest draft is stored. It rereads the project before each full-record update to preserve new Part ownership. A later draft is not overwritten by an earlier completion. Lifecycle/window-focus and Settings import revisions trigger explicit refreshes, not polling.
 
@@ -246,15 +252,15 @@ Read and update in the View above are separate calls; the service repeats author
 | `export` child alias | Cutting Plans compatibility link |
 | `/parts`, `/materials` | Redirect to Projects |
 
-Settings is a shell modal, **not a Settings route**. Project IDs are schema-validated and loaded through [ProjectWorkspace.vue](https://github.com/tanguy-rdt/opticutlist/blob/master/src/features/projects/ProjectWorkspace.vue). Its compact context/navigation header derives active state from RouterLink; it is neither a completion wizard nor global breadcrumbs. All tabs are directly navigable; the document view itself requires a valid current result.
+Settings is a shell modal, **not a Settings route**. Project IDs are schema-validated and loaded through [ProjectWorkspace.vue](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/layouts/ProjectWorkspace.vue). Its compact context/navigation header derives active state from RouterLink; it is neither a completion wizard nor global breadcrumbs. All tabs are directly navigable; the document view itself requires a valid current result.
 
 ## Shared UI and assets
 
-Use [AppButton](https://github.com/tanguy-rdt/opticutlist/blob/master/src/shared/ui/AppButton.vue) for ordinary actions: primary, secondary, ghost or destructive; default/small sizes; labeled icon-only and guarded loading states. [AppDialog](https://github.com/tanguy-rdt/opticutlist/blob/master/src/shared/ui/AppDialog.vue) uses native modal dialog behavior, a shared close control, accessible heading, busy dismissal guard and focus restoration. [AppSplitButton](https://github.com/tanguy-rdt/opticutlist/blob/master/src/shared/ui/AppSplitButton.vue) centralizes independent action/menu targets and keyboard dismissal/navigation.
+Use [AppButton](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/components/common/AppButton.vue) for ordinary actions: primary, secondary, ghost or destructive; default/small sizes; labeled icon-only and guarded loading states. [AppDialog](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/components/common/AppDialog.vue) uses native modal dialog behavior, a shared close control, accessible heading, busy dismissal guard and focus restoration. [AppSplitButton](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/components/common/AppSplitButton.vue) centralizes independent action/menu targets and keyboard dismissal/navigation.
 
-[FormField](https://github.com/tanguy-rdt/opticutlist/blob/master/src/shared/ui/FormField.vue) associates labels, hints and errors. Atelier Light/Dark palette roles live in [styles.css](https://github.com/tanguy-rdt/opticutlist/blob/master/src/app/styles.css): canvas/sidebar/card surfaces, neutral hover, green selection, accessible control borders and state colors. Root-only `cutting-*` inks keep material drawings stable across themes. Inputs/selects/textareas use semantic classes in [styles.css](https://github.com/tanguy-rdt/opticutlist/blob/master/src/app/styles.css); there is no dedicated shared textarea component. [AppCheckbox](https://github.com/tanguy-rdt/opticutlist/blob/master/src/shared/ui/AppCheckbox.vue) exposes native indeterminate state and `aria-checked="mixed"`. [toast-store.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/shared/ui/toast-store.ts) deduplicates active messages; one shell host renders them. Success timers default to four seconds; persistent errors require dismissal. Toast progress pauses on hover/focus and respects reduced motion.
+[FormField](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/components/common/FormField.vue) associates labels, hints and errors. Atelier Light/Dark palette roles live in [styles.css](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/styles.css): canvas/sidebar/card surfaces, neutral hover, green selection, accessible control borders and state colors. Root-only `cutting-*` inks keep material drawings stable across themes. Inputs/selects/textareas use semantic classes in [styles.css](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/styles.css); there is no dedicated shared textarea component. [AppCheckbox](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/components/common/AppCheckbox.vue) exposes native indeterminate state and `aria-checked="mixed"`. [toast-store.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/stores/toast-store.ts) deduplicates active messages; one shell host renders them. Success timers default to four seconds; persistent errors require dismissal. Toast progress pauses on hover/focus and respects reduced motion.
 
-Material thumbnails come from preset identity and the validated [materials.json](https://github.com/tanguy-rdt/opticutlist/blob/master/public/materials/materials.json) manifest, using `BASE_URL` through [material-library.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/features/materials/material-library.ts). The current manifest is version 2 with preview paths, not per-item textures. [PanelDimensionPreview.vue](https://github.com/tanguy-rdt/opticutlist/blob/master/src/shared/ui/PanelDimensionPreview.vue) uses uniform solid fill and deterministic SVG grain. Supplier logos use only a validated origin's direct favicon via [supplier-favicon.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/features/suppliers/supplier-favicon.ts).
+Material thumbnails come from preset identity and the validated [materials.json](https://github.com/tanguy-rdt/opticutlist/blob/master/public/materials/materials.json) manifest, using `BASE_URL` through [material-library.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/utils/material-library.ts). The current manifest is version 2 with preview paths, not per-item textures. [PanelDimensionPreview.vue](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/components/common/PanelDimensionPreview.vue) uses uniform solid fill and deterministic SVG grain. Supplier logos use only a validated origin's direct favicon via [supplier-favicon.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/utils/supplier-favicon.ts).
 
 ## Error channels and design trade-offs
 
@@ -273,7 +279,8 @@ See [storage reference](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-stor
 
 ### Concrete adapter exceptions and review scope
 
-Feature-level browser adapters intentionally depend on presentation libraries: PDF.js in `pdf-preview.ts`, Konva in the viewer and lazy cover-image decoding through infrastructure from `pdf-export-service.ts`. The latter is a concrete existing UI-to-infrastructure helper reuse, not a general permission to instantiate persistence in a feature. Application services remain the business write boundary. A future port extraction could make the decoder dependency stricter, but it is not implemented here.
+UI presentation adapters intentionally depend on PDF.js (`ui/pdf/pdf-preview.ts`) and Konva (`ui/canvas/plan-canvas.ts`). They render documents and scenes; neither accesses persistence. Cover-image decoding now goes through the existing PDF application service's optional `readCoverImage` port. [Bootstrap](https://github.com/tanguy-rdt/opticutlist/blob/master/src/app/main.ts) supplies the lazy [infrastructure decoder](https://github.com/tanguy-rdt/opticutlist/blob/master/src/infrastructure/pdf/cover-image.ts); UI has no direct infrastructure import. Application inputs use a structural file contract, not a Vue/DOM dependency. No decoder behavior or PDF output changes.
+
 
 Authoritative guidance and code should be read together. In particular, project-aware planning availability does not imply every legacy consumer uses the same query; the [stock call-path note](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-stock-management#call-path-difference-worth-reviewing) records one area for targeted regression review. Likewise transaction atomicity does not imply all live entity updates use optimistic concurrency or all history displays query every ledger type.
 ## Guidance and implementation discrepancies
@@ -293,7 +300,7 @@ These are observations, not permission to weaken authoritative rules:
 
 ## Limitations and maintenance risks
 
-The project optimizer is a bounded heuristic, not an exhaustive solver. Built-in PDF fonts cannot encode arbitrary Unicode. Browser-local data and partial transfers are not a full inventory-audit backup. Large workspace components coordinate substantial async state. [CuttingFinalization.vue](https://github.com/tanguy-rdt/opticutlist/blob/master/src/features/optimization/CuttingFinalization.vue), [PdfExportControls.vue](https://github.com/tanguy-rdt/opticutlist/blob/master/src/features/optimization/PdfExportControls.vue) and explicit confirmation UI/services remain in source/tests; the current routed document flow uses CuttingPlansWorkspace instead. Do not mistake these older components for the active export interface or delete historical services/receipts on appearance alone.
+The project optimizer is a bounded heuristic, not an exhaustive solver. Built-in PDF fonts cannot encode arbitrary Unicode. Browser-local data and partial transfers are not a full inventory-audit backup. Large workspace components coordinate substantial async state. [CuttingFinalization.vue](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/components/optimization/CuttingFinalization.vue), [PdfExportControls.vue](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/components/optimization/PdfExportControls.vue) and explicit confirmation UI/services remain in source/tests; the current routed document flow uses CuttingPlansWorkspace instead. Do not mistake these older components for the active export interface or delete historical services/receipts on appearance alone.
 
 **Recommendations:** reconcile the remaining stale root summaries with the already updated AGENTS rules; keep new business decisions in application/domain services, and cover revisions/cancellation when touching large components. An automated architectural import-boundary checker is not configured by the current ESLint rules; dependency discipline relies on review and tests.
 
