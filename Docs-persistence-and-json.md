@@ -1,10 +1,14 @@
-<!-- Generated from docs/ by publish-wiki.yml. Edit the main repository, not this page. -->
+<!-- Generated from docs/ by cd.yml. Edit the main repository, not this page. -->
 
-# Persistence and JSON contracts
+# Persistence overview
+
+[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / Data & persistence
 
 Use this page as the overview. The detailed [storage reference](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage) catalogs every physical table, key, index, transaction and upgrade path. The [JSON reference](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-json-formats) provides envelope/field contracts, processing diagrams, compatibility cases and a clearly separated future migration proposal.
 
 Business records are stored exclusively in IndexedDB. [Repositories](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/persistence/repositories.ts) are application ports; [createLocalPersistence](https://github.com/tanguy-rdt/opticutlist/blob/master/src/infrastructure/persistence/local-database.ts) implements them with Dexie. Vue features receive guarded services through injection, not database connections.
+
+**On this page:** [Database and evolution](#database-and-evolution) · [Validated repository behavior](#validated-repository-behavior) · [Supported portable formats](#supported-portable-formats) · [Settings compatibility](#settings-compatibility) · [Backup boundaries](#backup-boundaries)
 
 ## Database and evolution
 
@@ -105,3 +109,7 @@ These are recommendations, not existing migration behavior:
 - Preserve identity maps across every dependent collection, including historical tree snapshots.
 - Keep preview advisory and repeat checks in the write transaction.
 - Use a separately designed full-backup contract if audit restoration is required; do not relax stock exchange safety to approximate it.
+
+---
+
+**Continue exploring:** [IndexedDB reference](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage) · [JSON contracts](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-json-formats) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)

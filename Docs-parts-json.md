@@ -1,6 +1,8 @@
-<!-- Generated from docs/ by publish-wiki.yml. Edit the main repository, not this page. -->
+<!-- Generated from docs/ by cd.yml. Edit the main repository, not this page. -->
 
-# Parts JSON import (version 1)
+# Parts JSON import
+
+[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / Import & compatibility
 
 Parts → **New part ▾ → Import parts** accepts UTF-8 `.oclparts.json` and legacy `.json` files, validates a file, previews its rows and requires confirmation.
 Existing files remain supported. Standalone Parts export is no longer available; use full project export for project backups.
@@ -72,3 +74,7 @@ Part/ownership writes run through the existing project rules in one atomic
 transaction. A failure leaves the complete batch unapplied. Existing direct
 material choices remain valid, and exact thickness matching during optimization
 is unchanged.
+
+---
+
+**Continue exploring:** [Import processing](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-json-formats#parts-format-material-mapping-and-new-owned-records) · [Parts UI](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-features#project-parts) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)

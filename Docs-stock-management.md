@@ -1,8 +1,12 @@
-<!-- Generated from docs/ by publish-wiki.yml. Edit the main repository, not this page. -->
+<!-- Generated from docs/ by cd.yml. Edit the main repository, not this page. -->
 
-# Physical stock management
+# Stock lifecycle & reconciliation
+
+[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / Optimization & inventory
 
 Physical stock is an identity-based inventory system, not a collection of catalog availability estimates. Start with [StockItem](https://github.com/tanguy-rdt/opticutlist/blob/master/src/domain/model/stock-item.ts), [ProjectStock](https://github.com/tanguy-rdt/opticutlist/blob/master/src/domain/model/project-stock.ts), the [guarded stock repository](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/inventory/stock-repository.ts) and [project-stock-service.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/inventory/project-stock-service.ts).
+
+**On this page:** [Owned stock versus references](#owned-stock-versus-references) · [Availability is contextual](#availability-is-contextual) · [Result persistence and automatic reconciliation](#result-persistence-and-automatic-reconciliation) · [Offcut candidates and Keep decisions](#offcut-candidates-and-keep-decisions) · [Transactions, idempotency and rollback](#transactions-idempotency-and-rollback) · [Project deletion](#project-deletion)
 
 ## Owned stock versus references
 
@@ -117,3 +121,7 @@ flowchart TD
   Keep --> Offcut[Owned cutting-provenance StockItem]
   Offcut --> Other[Eligible for other projects only]
 ```
+
+---
+
+**Continue exploring:** [Transaction trace](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage#stock-reconciliation-transaction-trace) · [Stock exchange contract](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-stock-json-format) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)

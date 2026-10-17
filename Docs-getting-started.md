@@ -1,8 +1,12 @@
-<!-- Generated from docs/ by publish-wiki.yml. Edit the main repository, not this page. -->
+<!-- Generated from docs/ by cd.yml. Edit the main repository, not this page. -->
 
 # Getting started
 
+[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / Start here
+
 Read [AGENTS.md](https://github.com/tanguy-rdt/opticutlist/blob/master/AGENTS.md) and [ARCHITECTURE.md](https://github.com/tanguy-rdt/opticutlist/blob/master/ARCHITECTURE.md) before editing. The application is a browser-only Vue/TypeScript modular monolith, targeting a first stable 1.0 release. There is no backend, account service or cloud database to start.
+
+**On this page:** [Environment](#environment) · [Commands](#commands) · [Repository map](#repository-map) · [Contribution workflow](#contribution-workflow)
 
 ## Environment
 
@@ -68,6 +72,10 @@ Use schema-inferred types, branded IDs and complete-record validation. Empty num
 
 ## Build and hosting
 
-[Vite configuration](https://github.com/tanguy-rdt/opticutlist/blob/master/vite.config.ts) sets the Pages base and emits module workers as ES chunks. [CI](https://github.com/tanguy-rdt/opticutlist/blob/master/.github/workflows/ci.yml) currently runs Node setup, `npm ci`, lint, typecheck, tests and build. It uploads a Pages artifact for default-branch pushes. **The deployment job is commented out**, despite the root README describing automatic deployment. Repository Pages settings and deployed runtime behavior were not verified in this audit. See the [discrepancy register](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-architecture#guidance-and-implementation-discrepancies).
+[Vite configuration](https://github.com/tanguy-rdt/opticutlist/blob/master/vite.config.ts) sets the Pages base and emits module workers as ES chunks. [CI](https://github.com/tanguy-rdt/opticutlist/blob/master/.github/workflows/ci.yml) currently runs Node setup, `npm ci`, lint, typecheck, tests and build. CI validates master pushes and PRs targeting master without publishing. [CD](https://github.com/tanguy-rdt/opticutlist/blob/master/.github/workflows/cd.yml) deploys Pages only after revalidating a stable version tag reachable from master; Wiki publication is independent. See [CI/CD and releases](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-ci-cd). Repository Pages settings and deployed runtime behavior were not verified in this audit. See the [discrepancy register](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-architecture#guidance-and-implementation-discrepancies).
 
 Local business data is not a backup. Before testing destructive workflows against useful data, use the supported transfers and understand their [backup limitations](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-persistence-and-json#backup-boundaries).
+
+---
+
+**Continue exploring:** [Explore the application](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-features) · [Understand the architecture](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-architecture) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)

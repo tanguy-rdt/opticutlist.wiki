@@ -1,8 +1,12 @@
-<!-- Generated from docs/ by publish-wiki.yml. Edit the main repository, not this page. -->
+<!-- Generated from docs/ by cd.yml. Edit the main repository, not this page. -->
 
-# Feature map and user workflows
+# Application & UI
+
+[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / Start here
 
 This guide describes current screens, not a future product roadmap. [Architecture](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-architecture) maps routes and layers; [stock management](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-stock-management) explains inventory rules.
+
+**On this page:** [Home and Projects](#home-and-projects) · [Global Catalog](#global-catalog) · [Project Materials](#project-materials) · [Project Parts](#project-parts) · [Optimization](#optimization) · [Cutting Plans and PDF](#cutting-plans-and-pdf)
 
 ## Home and Projects
 
@@ -77,3 +81,7 @@ Catalog and Stock import/export live here, with preview/confirmation and error w
 ## Developer workflow traces
 
 For each feature's UI entry, service calls, domain operations, actual write set, validation and failure paths, see [End-to-end workflows](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-workflows). This feature map remains the concise screen index rather than duplicating those sequences.
+
+---
+
+**Continue exploring:** [Follow implementation traces](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-workflows) · [Shared UI conventions](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-architecture#shared-ui-and-assets) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)

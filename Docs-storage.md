@@ -1,8 +1,12 @@
-<!-- Generated from docs/ by publish-wiki.yml. Edit the main repository, not this page. -->
+<!-- Generated from docs/ by cd.yml. Edit the main repository, not this page. -->
 
-# IndexedDB storage reference
+# IndexedDB reference
+
+[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / Data & persistence
 
 This is the physical-storage companion to [persistence and JSON](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-persistence-and-json). Exact contracts are [Repositories / LocalPersistence](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/persistence/repositories.ts), [local-database.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/infrastructure/persistence/local-database.ts) and the linked schemas below. Relationships are application-enforced; IndexedDB has no foreign-key or automatic cascade rules here.
+
+**On this page:** [Adapter construction and transaction architecture](#adapter-construction-and-transaction-architecture) · [Complete table catalog](#complete-table-catalog) · [CRUD read/write mechanics](#crud-readwrite-mechanics) · [Atomic write sets](#atomic-write-sets) · [Versions: three separate axes](#versions-three-separate-axes) · [Deletion and recovery boundaries](#deletion-and-recovery-boundaries)
 
 ## Adapter construction and transaction architecture
 
@@ -274,3 +278,7 @@ Scoped Part delete removes its ID from the owner atomically. Project deletion is
 There is no automatic corrupt-record quarantine, repair UI, full application backup or cross-tab revision conflict protocol. On `invalidRecord`, preserve the original storage and inspect the reported path/schema. `notFound` can be a real dependency issue; do not create replacements with matching names. Browser quota, permission or IndexedDB errors become storage failures; Retry does not promise the underlying condition is resolved. Storage eviction/privacy behavior and concurrent-tab UX remain browser-level risks.
 
 Persisted, derived and transient data are catalogued in [architecture](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-architecture#data-flow-and-state-lifetime). Theme localStorage and session navigation are deliberate exceptions to IndexedDB business persistence, not alternative stores for domain entities.
+
+---
+
+**Continue exploring:** [Inventory lifecycle](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-stock-management) · [Migration recipe](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-maintenance#add-a-dexie-table-or-migration) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)

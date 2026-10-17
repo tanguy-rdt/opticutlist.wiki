@@ -1,8 +1,12 @@
-<!-- Generated from docs/ by publish-wiki.yml. Edit the main repository, not this page. -->
+<!-- Generated from docs/ by cd.yml. Edit the main repository, not this page. -->
 
-# End-to-end workflow reference
+# End-to-end workflow traces
+
+[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / Development & reference
 
 Read this alongside [feature map](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-features), [architecture](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-architecture) and [storage](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage). Paths below connect UI entry points to application/domain operations and actual writes. Unless stated otherwise, failure retains the user's draft or presents an actionable error; successful notification follows the underlying completed operation.
+
+**On this page:** [Project creation and editing](#project-creation-and-editing) · [Materials and supplier reference selection](#materials-and-supplier-reference-selection) · [Optimization and source allocation](#optimization-and-source-allocation) · [Manual cutting-plan editing](#manual-cutting-plan-editing) · [PDF generation and output](#pdf-generation-and-output) · [Generated offcuts and Keep updates](#generated-offcuts-and-keep-updates)
 
 ## Project creation and editing
 
@@ -197,3 +201,7 @@ Project/catalog imports can remap conflicts; Stock import must preserve physical
 4. Verify transaction-time checks, especially after preview or an async modal was opened.
 5. Confirm obsolete loads/workers/writes are invalidated on route changes.
 6. Reproduce with application-level isolated persistence tests before changing rendering or suppressing warnings.
+
+---
+
+**Continue exploring:** [Screen-level overview](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-features) · [Verify a workflow](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-testing) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)
