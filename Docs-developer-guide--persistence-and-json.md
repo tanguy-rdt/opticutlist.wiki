@@ -82,13 +82,13 @@ Import inserts dependency order in one transaction. Existing manual ranks are pr
 
 ### Stock transfer
 
-Read the [complete format example and safety rules](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--stock-json-format). The file contains referenced Material snapshots and strict StockItems, optionally `stockOrders`. Materials must already exist and match; they are checks, not material creation requests. Purchased stock requires its exact catalog dependency.
+Read the [complete format example and safety rules](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--json-formats#stock-format-exact-identities-and-dependency-preservation). The file contains referenced Material snapshots and strict StockItems, optionally `stockOrders`. Materials must already exist and match; they are checks, not material creation requests. Purchased stock requires its exact catalog dependency.
 
 [stock-transfer-service.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/inventory/stock-transfer-service.ts) is atomic and insert-only: identical records are no-ops; conflicting IDs, missing dependencies or reserved historical identities block the entire import. Cutting offcuts require matching existing stock and recorded origin/audit history. Missing generated inventory cannot be recreated. Stock movements and quantities are never merged or reset.
 
 ### Parts import
 
-Read the [complete Parts JSON specification](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--parts-json). Rows use human-readable material labels and nominal `length`, `width`, `thickness`, not domain `lengthMm` keys or IDs. Every imported Part receives a new identity. Unique exact eligible labels can propose a material; ambiguous/missing labels require user mapping in preview.
+Read the [complete Parts JSON specification](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--json-formats#parts-format-material-mapping-and-new-owned-records). Rows use human-readable material labels and nominal `length`, `width`, `thickness`, not domain `lengthMm` keys or IDs. Every imported Part receives a new identity. Material labels, grain and rotation are optional in Parts input: missing labels require user mapping, and omitted constraints normalize to `none` / `allowed`. Unique exact eligible labels can propose a material; ambiguous/missing labels require user mapping in preview.
 
 [parts-transfer-service.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/projects/parts-transfer-service.ts) rechecks project material membership and creates the whole batch plus ownership atomically. Reimporting intentionally creates another batch. There is no standalone Parts exporter to maintain; full project export is the portable project backup path.
 

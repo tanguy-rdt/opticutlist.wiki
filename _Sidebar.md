@@ -30,8 +30,6 @@
 - [Storage internals & API](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--storage)
 - [Deployment & operations](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--deployment)
 - [JSON compatibility](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--json-formats)
-- [Parts file reference](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--parts-json)
-- [Stock file reference](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--stock-json-format)
 - [PDF rendering](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--pdf-generation)
 - [Testing](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--testing)
 - [Safe contributions](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--maintenance)

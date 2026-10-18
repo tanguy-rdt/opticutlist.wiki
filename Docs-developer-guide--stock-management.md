@@ -74,7 +74,7 @@ A deletion preview is not authorization to skip transaction-time checks: invento
 
 ## Exchanges, ordering and edge cases
 
-[Stock exchange](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--stock-json-format) exports identity/provenance and matching Material snapshots, not movement history. Import accepts new independent manual/purchase stock and exact existing records; conflicts/history-reserved missing IDs block the whole file. It cannot recreate consumed sources or absent generated offcuts and is not an inventory audit backup.
+[Stock exchange](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--json-formats#stock-format-exact-identities-and-dependency-preservation) exports identity/provenance and matching Material snapshots, not movement history. Import accepts new independent manual/purchase stock and exact existing records; conflicts/history-reserved missing IDs block the whole file. It cannot recreate consumed sources or absent generated offcuts and is not an inventory audit backup.
 
 [stock-order.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/inventory/stock-order.ts) stores material-keyed display order separately. Reordering cannot change quantity, source, eligibility or reconciliation. Identical-dimension StockItems remain distinct throughout ordering, project selection, optimizer allocation and transfer.
 
@@ -124,4 +124,4 @@ flowchart TD
 
 ---
 
-**Continue exploring:** [Transaction trace](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--storage#stock-reconciliation-transaction-trace) · [Stock exchange contract](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--stock-json-format) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)
+**Continue exploring:** [Transaction trace](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--storage#stock-reconciliation-transaction-trace) · [Stock exchange contract](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--json-formats#stock-format-exact-identities-and-dependency-preservation) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)

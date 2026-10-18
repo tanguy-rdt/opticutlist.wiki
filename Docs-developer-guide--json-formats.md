@@ -4,9 +4,24 @@
 
 [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / [Developer Guide](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--README) / Import & compatibility
 
-This document specifies implemented exchange boundaries and a separately labeled future compatibility proposal. [Storage](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--storage) describes IndexedDB versions; portable file versions are independent. Existing complete row examples remain in [Parts JSON](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--parts-json) and [Stock JSON](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--stock-json-format).
+This document specifies implemented exchange boundaries and a separately labeled future compatibility proposal. [Storage](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--storage) describes IndexedDB versions; portable file versions are independent. The version-1 baseline below shows a complete JSON document for each supported exchange format, including Parts import. Required fields, material mapping, provenance, ordering and import safety rules are consolidated on this page.
 
-**On this page:** [Envelope fields](#envelope-fields) · [Project format: ownership plus dependencies](#project-format-ownership-plus-dependencies) · [Catalog format: remapped insert-only references](#catalog-format-remapped-insert-only-references) · [Stock format: exact identities and dependency preservation](#stock-format-exact-identities-and-dependency-preservation) · [Compatibility matrix: implemented behavior](#compatibility-matrix-implemented-behavior) · [Proposed compatibility architecture — not implemented](#proposed-compatibility-architecture--not-implemented)
+**On this page:** [Version 1 baseline](#version-1-baseline) · [Envelope fields](#envelope-fields) · [Project format: ownership plus dependencies](#project-format-ownership-plus-dependencies) · [Catalog format: remapped insert-only references](#catalog-format-remapped-insert-only-references) · [Stock format: exact identities and dependency preservation](#stock-format-exact-identities-and-dependency-preservation) · [Parts format: required fields](#parts-format-material-mapping-and-new-owned-records) · [Compatibility matrix: implemented behavior](#compatibility-matrix-implemented-behavior) · [Documenting future versions](#documenting-future-versions) · [Proposed compatibility architecture — not implemented](#proposed-compatibility-architecture--not-implemented)
+
+## Version 1 baseline
+
+**All four exchange formats currently support only version 1.** There is no version 2 importer or exporter. Application release versions, IndexedDB versions, SQLite migrations and JSON exchange versions are independent.
+
+| Exchange | File extension | Version field | Direction | Version 1 definition |
+| --- | --- | --- | --- | --- |
+| Project | `.oclproject.json` (also accepts legacy `.pocl` / `.json` names) | `schemaVersion: 1` | Import and export | [Project document](#project-format-ownership-plus-dependencies) |
+| Catalog | `.cocl` | `schemaVersion: 1` | Import and export | [Catalog document](#catalog-format-remapped-insert-only-references) |
+| Stock | `.oclstock.json` (also accepts `.json`) | `schemaVersion: 1` | Import and export | [Stock document](#stock-format-exact-identities-and-dependency-preservation) |
+| Parts | `.oclparts.json` (also accepts `.json`) | **`version: 1`**, not `schemaVersion` | **Import only** | [Parts document and required fields](#parts-format-material-mapping-and-new-owned-records) |
+
+The examples are complete JSON files, not fragments or patches. They demonstrate required fields and selected optional fields. Other optional values and saved-plan payloads follow the field contracts below and their linked schemas; empty `savedPlans` means there are no saved plans in that example. A valid file still needs destination-specific dependency checks and explicit import confirmation.
+
+Treat these definitions as the current **version-1 reference**. Add only the differences for a future format version, following [Documenting future versions](#documenting-future-versions); do not duplicate unchanged format definitions.
 
 ## Shared processing contract
 
@@ -37,6 +52,8 @@ Preview results are data to review, not a durable reservation. Import rechecks p
 | Catalog | `format: "opticutlist-catalog"`, `schemaVersion: 1`, `catalog` | `catalogOrders` | [validateCatalogTransfer](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/catalog/catalog-transfer-format.ts) |
 | Stock | `format: "opticutlist-stock"`, `schemaVersion: 1`, `materials`, `stockItems` | `stockOrders` | [validateStockTransfer](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/inventory/stock-transfer-format.ts) |
 | Parts | `format: "opticutlist-parts"`, `version: 1`, `parts` | None | [validatePartsTransfer](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/projects/parts-transfer-format.ts) |
+
+Parts has no optional top-level fields; its optional row fields are described in [Parts optional fields](#parts-optional-fields).
 
 Array fields can be empty where their schemas permit; every referenced dependency must still satisfy the format's relationship checks. Duplicate entity IDs within a collection are rejected. Stable-ID reuse is not equivalent to matching names.
 
@@ -83,20 +100,76 @@ Historical plan snapshots can refer to historical material/product identities be
 
 Stock allocation keys and project stockItemIds are not converted into newly owned panels. Physical StockItems, movements, Keep decisions and receipts are excluded. Import may retain unavailable stock references that need review, and later reconciliation can report missing inventory dependencies. Export is a project transfer, not a promise to restore inventory audit state on another machine.
 
-Minimal complete example:
+### Project JSON — version 1
 
 ```json
 {
   "format": "opticutlist-project",
   "schemaVersion": 1,
   "project": {
-    "id": "workbench", "name": "Workbench",
-    "partIds": [], "materialIds": [], "supplierProductIds": [],
-    "cuttingSettings": { "kerfMm": 3, "edgeMarginMm": 0, "preferStockPanels": false },
-    "pdfSettings": { "orientation": "landscape", "description": "Workshop copy" }
+    "id": "workbench",
+    "name": "Workbench",
+    "partIds": [
+      "shelf"
+    ],
+    "materialIds": [
+      "mdf"
+    ],
+    "supplierProductIds": [
+      "sheet"
+    ],
+    "cuttingSettings": {
+      "kerfMm": 3,
+      "edgeMarginMm": 0,
+      "preferStockPanels": false
+    },
+    "pdfSettings": {
+      "orientation": "landscape",
+      "description": "Workshop copy"
+    }
   },
-  "parts": [],
-  "catalog": { "materials": [], "suppliers": [], "products": [] },
+  "parts": [
+    {
+      "id": "shelf",
+      "name": "Shelf",
+      "materialId": "mdf",
+      "lengthMm": 400,
+      "widthMm": 200,
+      "thicknessMm": 15,
+      "quantity": 2,
+      "grainDirection": "none",
+      "rotation": "allowed"
+    }
+  ],
+  "catalog": {
+    "materials": [
+      {
+        "id": "mdf",
+        "name": "MDF",
+        "category": "Engineered wood panels"
+      }
+    ],
+    "suppliers": [
+      {
+        "id": "supplier",
+        "name": "Workshop supplier"
+      }
+    ],
+    "products": [
+      {
+        "id": "sheet",
+        "supplierId": "supplier",
+        "materialId": "mdf",
+        "name": "MDF sheet",
+        "lengthMm": 800,
+        "widthMm": 600,
+        "thicknessMm": 15,
+        "grainDirection": "none",
+        "currency": "EUR",
+        "availability": "unknown"
+      }
+    ]
+  },
   "savedPlans": []
 }
 ```
@@ -109,7 +182,7 @@ The same `catalog` grouping exports complete records. Optional order rows are `{
 
 [Catalog import](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/catalog/catalog-transfer-service.ts) inserts materials, suppliers and products in one transaction. Existing local order stays first; newly imported order IDs append after remapping. No inventory or project records are transferred. Preview exposes remapped conflicts/reuse counts; a “conflict” here is not necessarily rejection, unlike physical Stock conflicts.
 
-Complete small example:
+### Catalog JSON — version 1
 
 ```json
 {
@@ -132,7 +205,19 @@ This product deliberately has no price. An importer must preserve unknown, not i
 
 ## Stock format: exact identities and dependency preservation
 
+Settings → Stock exports `stock.oclstock.json` as readable UTF-8 JSON. Import accepts that extension or general `.json` filenames; contents determine compatibility.
+
 [stock-transfer-format.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/inventory/stock-transfer-format.ts) validates stock, exact referenced Material snapshots and optional material order rows. No unrelated materials may be included. Stock-order IDs must point to included same-material stock.
+
+All StockItem fields in the example below are required. Material `libraryPresetId` and the top-level `stockOrders` array are optional. IDs are stable domain identities: do not replace them with names or regenerate them when replaying a file. Material snapshots contain only identities used by included stock, for verification; **import never creates or updates materials**. A compatible catalog must already exist (use Catalog import separately). Preset identity is optional and does not determine compatibility.
+
+Stock fields reuse the existing strict StockItem schema. Length, width and thickness are finite positive millimeters; quantity is a positive safe integer. `kind` is `fullPanel` or `offcut`; grain is `none`, `length` or `width`. Unknown properties, duplicate IDs, missing references and unsupported versions are rejected. Empty inventory uses empty `materials` and `stockItems` arrays.
+
+Provenance is preserved verbatim:
+
+- Manual: `{ "source": "manual" }`.
+- Purchase: `{ "source": "purchase", "supplierProductId": "product-id" }`. The catalog product must already exist with the same material ID.
+- Cutting: `{ "source": "cutting", "projectId": "project-id", "savedPlanId": "plan-id", "sourceStockItemId": "source-stock-id", "panelIndex": 0, "wasteIndex": 1 }`. A catalog-origin offcut uses `supplierProductId` instead of `sourceStockItemId`; at least one exact source identity is required. Indices are zero-based non-negative integers.
 
 The transaction-time `inspect` in [stock-transfer-service.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/inventory/stock-transfer-service.ts) checks:
 
@@ -142,19 +227,160 @@ The transaction-time `inspect` in [stock-transfer-service.ts](https://github.com
 4. Cutting provenance is an identical **existing** StockItem with a live project or deleted-project audit, plan origin and matching immutable creation snapshot.
 5. Incoming ordering does not overwrite a different live local order.
 
-Only new independent manual/purchased records are inserted. Identical records are no-ops, not quantity increments. Absent generated offcuts cannot be recreated from this file, even if a convincing-looking project ID is supplied. See the [full example](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--stock-json-format).
+Only new independent manual/purchased records are inserted. Identical records are no-ops, not quantity increments. Absent generated offcuts cannot be recreated from this file, even if a convincing-looking project ID is supplied. The complete version-1 example follows below.
+
+### Stock import outcomes
+
+New manual/purchased records may be added with unchanged IDs and quantities. Conflicting IDs or material snapshots block the entire file; there is no name/dimension matching, ID remapping, quantity merging or deletion. Cutting-generated offcuts require matching original history, including a retained deleted-project audit when its plan payload has been removed. Missing or modified offcuts are never recreated.
+
+Failures leave existing data unchanged. Identical records can be replayed without stock movements. Imports do not reset movement history, project selections, cutting results or reconciliation state.
+
+### Stock backup limitations
+
+This is **not a complete application backup**. Files exclude catalog products/suppliers, projects, cutting trees, movement receipts, project stock ledgers, PDFs and images. Material snapshots are dependency checks, not catalog imports. The file cannot restore project-generated stock/history to an empty installation or undo consumption in another project. These scenarios are rejected rather than guessing or resetting provenance. Transfer matching catalog dependencies separately before importing independent manual/purchased stock.
+
+### Stock display ordering
+
+The optional `stockOrders` array is shown in the complete example below. Each entry uses a material ID as `id` and lists its `stockItemIds` in display order.
+
+These are presentation preferences, separate from StockItems and movement history. Every listed ID must appear in `stockItems` with that material; duplicates and cross-material references are rejected. Exports omit stale IDs. Without metadata, rows use deterministic ID order; importing an older file preserves any local order. Import inserts new order records atomically with stock and rejects conflicting existing orders without overwriting them. Replaying identical data/order is safe. This optional addition does not change stock quantities or backup limitations.
+
+### Stock JSON — version 1
+
+```json
+{
+  "format": "opticutlist-stock",
+  "schemaVersion": 1,
+  "materials": [
+    {
+      "id": "mdf",
+      "name": "MDF",
+      "category": "Engineered wood panels"
+    }
+  ],
+  "stockItems": [
+    {
+      "id": "owned-sheet",
+      "kind": "fullPanel",
+      "materialId": "mdf",
+      "lengthMm": 800,
+      "widthMm": 600,
+      "thicknessMm": 15,
+      "quantity": 2,
+      "grainDirection": "none",
+      "provenance": {
+        "source": "manual"
+      }
+    }
+  ],
+  "stockOrders": [
+    {
+      "id": "mdf",
+      "stockItemIds": [
+        "owned-sheet"
+      ]
+    }
+  ]
+}
+```
+
+The referenced MDF material must already exist and match in the destination. Manual provenance makes this a transfer of independent owned stock; it does not create supplier products or recover cutting history. The optional `stockOrders` entry controls display order only.
 
 ## Parts format: material mapping and new owned records
 
-Parts rows contain `name`, `material`, `length`, `width`, `thickness`, `quantity`, `grainDirection`, `rotation`, all required. No database IDs, preset IDs or catalog objects belong in the file. `material` is a label, not an identity.
+Parts rows require `name`, `length`, `width`, `thickness` and `quantity`. `material`, `grainDirection` and `rotation` are optional for CAD software that cannot supply them. No database IDs, preset IDs or catalog objects belong in the file. When supplied, `material` is a label, not an identity.
 
 [Parts preview](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/projects/parts-transfer-service.ts) computes eligible project materials and proposes mappings only for exactly one matching label. Import requires one non-null material ID per row, new Part IDs and explicit confirmation, then calls scoped `createMany`. Membership is checked again inside the write transaction. A repeated import intentionally adds another batch. There is no supported standalone export.
+
+### Parts JSON — version 1
+
+The first row supplies all fields; the second shows the minimum CAD payload. Choose its material explicitly in the import preview.
+
+```json
+{
+  "format": "opticutlist-parts",
+  "version": 1,
+  "parts": [
+    {
+      "name": "Cabinet side",
+      "material": "Birch plywood",
+      "length": 720,
+      "width": 560,
+      "thickness": 18,
+      "quantity": 2,
+      "grainDirection": "length",
+      "rotation": "forbidden"
+    },
+    {
+      "name": "Shelf",
+      "length": 524,
+      "width": 500,
+      "thickness": 18,
+      "quantity": 3
+    }
+  ]
+}
+```
+
+### Parts required fields
+
+The top-level `format`, `version` and `parts` properties are required. Each row must include the five fields listed below; physical dimensions and quantity have no implicit defaults.
+
+| Location / field | Required value or type |
+| --- | --- |
+| `format` | Exactly `"opticutlist-parts"` |
+| `version` | Number `1`; `schemaVersion` is not accepted |
+| `parts` | Array of part rows; an empty array is valid and duplicate names are allowed |
+| `parts[].name` | Nonempty trimmed string, at most 200 characters |
+| `parts[].length` | Finite positive number, millimeters |
+| `parts[].width` | Finite positive number, millimeters |
+| `parts[].thickness` | Finite positive number, millimeters |
+| `parts[].quantity` | Positive safe integer, at most 9007199254740991 |
+
+### Parts optional fields
+
+| Field | Accepted value when supplied | Behavior when omitted |
+| --- | --- | --- |
+| `parts[].material` | Nonempty trimmed material label, at most 200 characters | No material is guessed, even if only one is eligible; choose it in preview |
+| `parts[].grainDirection` | `"none"`, `"length"` or `"width"` | `"none"` (no grain constraint) |
+| `parts[].rotation` | `"allowed"` or `"forbidden"` | `"allowed"` (90° rotation permitted when grain does not determine orientation) |
+
+Only omitted fields receive these behaviors. Explicit values remain unchanged; null, blank strings, wrong types and invalid enum values are rejected. These defaults match the new-Part form. Review the preview and edit imported Parts if the real material needs a grain or rotation constraint; missing CAD information cannot establish one.
+
+Validation normalizes grain and rotation before preview or import. Every stored Part still has an explicit material ID, grain direction and rotation policy; project JSON and the domain Part schema remain unchanged.
+
+Use JSON numbers, not numeric strings. Unknown properties are rejected. Parts import uses `length`, `width`, `thickness` and an optional **material label**; a Part embedded in a project file instead uses `lengthMm`, `widthMm`, `thicknessMm`, `id` and `materialId`. These are two different payloads, not interchangeable spellings.
+
+### Parts import and material mapping
+
+Parts → **New part ▾ → Import parts** accepts UTF-8 `.oclparts.json` and legacy `.json` filenames, previews the rows and requires confirmation. It appends new Parts without overwriting existing ones or creating materials. Use project export to save a project's parts; standalone Parts export is not supported.
+
+The file contains no project/database IDs, catalogue entities, stock, plans or UI
+state. CAD exporters should convert their units to millimeters and export original
+part dimensions rather than rotated cutting placements. Numbers must be numbers,
+not strings. Do not append undocumented metadata to version 1.
+
+Before importing, choose project materials or eligible catalogue/stock panels in
+Materials. Import proposes a material only when its exact label matches exactly
+one eligible project Material. Missing or ambiguous labels require an explicit
+per-row material choice in the preview. No material is inferred from dimensions,
+stock provenance or preset texture. Own-project offcuts never qualify. Identical
+material names cannot convey database identity: review these mappings explicitly.
+
+Every imported Part gets a new internal ID. Importing a file twice intentionally
+adds two batches; it is not a synchronization/update format. Validation and all
+Part/ownership writes run through the existing project rules in one atomic
+transaction. A failure leaves the complete batch unapplied. Existing direct
+material choices remain valid, and exact thickness matching during optimization
+is unchanged.
 
 ## Compatibility matrix: implemented behavior
 
 | Change / input | Current outcome |
 | --- | --- |
 | Version 1 omits optional project description/settings | Valid, resolved defaults at use time |
+| Parts v1 omits material / grain / rotation | Explicit preview material choice / `none` / `allowed` |
+| Parts v1 supplies invalid optional values | Rejected; optional does not mean accepting null or blank values |
 | `preferStockPanels` absent versus false | Enabled versus explicitly disabled; false preserved |
 | PDF orientation absent versus Landscape | Portrait fallback versus explicit Landscape |
 | Product price absent versus zero | Unknown/N/A versus valid zero |
@@ -172,6 +398,22 @@ There is no implemented file-to-file migration chain, generic recovery converter
 Import services deliberately write transaction-scoped raw repositories after validating/remapping the batch, rather than calling nested guarded CRUD transactions. Consequently, their checks must be audited separately from ordinary creation/update checks. `readTransferRecords` does not include archived `projectStock.deletedProject` IDs in its destination project-ID set, whereas guarded `ProjectService.saveProject` explicitly rejects archived IDs. A project import colliding with such an archive therefore needs targeted regression review; the ordinary creation guard alone does not prove that import path is protected. This is a source-level risk, not a behavior change or a reproduced failure in this documentation task.
 
 Similarly, destination historical material/product reservations are limited to the sets actually collected above. Do not claim full-audit restoration or blanket historical collision coverage from insert-only semantics alone. Future compatibility work should test these boundaries explicitly before extending the file contracts.
+
+## Documenting future versions
+
+This is a documentation convention; it does not implement migration or make a new version acceptable to today's importers.
+
+1. Keep the version-1 definitions above as the baseline. Preserve their examples and field requirements.
+2. When a new exchange version is actually implemented, add a dated change entry for **that format and version**. List only added, removed or changed fields, defaults and meaning, with the exact previous behavior.
+3. State which older versions the new importer accepts, whether a migration runs, what the exporter writes and what older application versions reject. Link the implementing schemas and compatibility tests.
+4. Include a focused JSON example of changed content only, clearly labeled as a fragment when it is not a complete importable file. Refer to the baseline for unchanged fields.
+5. Review each format separately. A Project format change does not automatically change Catalog, Stock or Parts versions. Distinguish an exchange-version increment from a compatible optional addition within version 1.
+
+**Version history today:** version 1 is the only implemented baseline for Project, Catalog, Stock and Parts. There are no later-version changes to list yet. Do not add a speculative version-2 format or claim that changing the version number alone migrates a file.
+
+### Version 1 compatible addition — CAD Parts imports
+
+Parts import accepts omitted `material`, `grainDirection` and `rotation` with the behaviors above. Existing complete version-1 files retain their values. This broadens the reader without a version bump or persisted-record migration. **Older application builds that required all three fields may reject the reduced CAD payload**; include all fields when targeting those readers. No other exchange format changed.
 
 ## Proposed compatibility architecture — not implemented
 
@@ -194,4 +436,4 @@ Only introduce version 2 when semantics genuinely require it; accepting arbitrar
 
 ---
 
-**Continue exploring:** [Parts import example](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--parts-json) · [Stock exchange example](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--stock-json-format) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)
+**Continue exploring:** [Parts UI](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--features#project-parts) · [Stock lifecycle](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--stock-management) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)
