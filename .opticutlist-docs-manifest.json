@@ -2,9 +2,9 @@
   "version": 1,
   "repository": "tanguy-rdt/opticutlist",
   "files": {
-    "Home.md": "50bab0a80d3b022720bac48f541575bf83e600b4d34e831d726da4d6b7bcd6a3",
+    "Home.md": "9e01029c23bddabfc638fac10df435592a6501edc5f8a49176def803e99dfb2a",
     "Docs-architecture.md": "a945f354533c40cd7798336db095cfd923a2d69b36a8292fd3038b06f65b2859",
-    "Docs-ci-cd.md": "625d7381c1b511b9044ea3978b7fa654732e6591d07898dd1f584a82f79af75f",
+    "Docs-ci-cd.md": "09eda77b422d555b6443175b2828e90672c5f234858b4b8dcd4329066be607e8",
     "Docs-domain-model.md": "784c19bada4e7bf745d3260c56ad8bf5d2709d34111e9930ffd3d478757dbf1f",
     "Docs-features.md": "965e28a0beef0d1d0b607057768a429b8893591a56b62c1537d2f3f20e0ae10f",
     "Docs-getting-started.md": "1f88e043b0b40cca77dd19a62df124c73f7a3f5a085f5cd59f0fb5a27caa94e2",
@@ -16,9 +16,9 @@
     "Docs-persistence-and-json.md": "5bf0cd4037f9d663ef94a28d0312e1e4ba4573ec071e64c7c9fdd117fc70161a",
     "Docs-stock-json-format.md": "8523a8a59b887b9fd264ec7e557fcfb972dba1fb6d3f48503ff7d6035a52f502",
     "Docs-stock-management.md": "bbedcc57cd075363c98518d18bd056aef733fe86fe2bf1570e6dcb20a23681cf",
-    "Docs-storage.md": "c117ec2bab36bbb380d89b37cc62cd24eeac7f3241dc33a96a6cc690331a9477",
+    "Docs-storage.md": "7f3c6100dbbb748c1c2f40c1bedfa9dccd5e65bdf327d048f3c14b52835c6aa4",
     "Docs-testing.md": "4e753db493c36efbed5a847d0fdbf3cd08dca2c1a34fe7cefd85071f95d7788a",
-    "Docs-wiki-publishing.md": "79aa507632583e26493617e002c3cedcd497989180ea4b6b9398ab02a41c4434",
+    "Docs-wiki-publishing.md": "3c37df3a1daccf10f95c1cb4398a730c17547c1cade995b3acc776e6f5bceb2e",
     "Docs-workflows.md": "6fbf971ce6f9ceca67a57ffb94c4aeb613e865ac70b1850b4aa912118374185e",
     "_Sidebar.md": "3cff2524eeb8d272802e1c06f49485c3d415fecc8db3260f112f5e88214d5b97"
   }
