@@ -2,7 +2,7 @@
 
 # Cutting plans & PDF
 
-[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / Cutting plans & PDF
+[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / [Developer Guide](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--README) / Cutting plans & PDF
 
 PDFs are generated locally with pdf-lib and previewed from the actual bytes with PDF.js. Technical drawings remain vector paths, text, arrows and hatching. Cover images are the only optional user-provided raster content. No screenshot concatenation or external rendering service is involved.
 
@@ -99,7 +99,7 @@ Download removes its temporary anchor and revokes the URL after a bounded grace 
 
 ## Known limits and verification
 
-Built-in Helvetica/WinAnsi does not encode arbitrary Unicode; unsupported text yields an explicit error instead of silently substituted characters. Portrait/landscape structural tests do not replace print QA. Native viewer support, popup policy, device margins and actual print scaling require manual browser/printer verification. Source prices are current references, not recorded acquisition costs. See [PDF regression suites](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-testing#pdf-and-browser-boundaries).
+Built-in Helvetica/WinAnsi does not encode arbitrary Unicode; unsupported text yields an explicit error instead of silently substituted characters. Portrait/landscape structural tests do not replace print QA. Native viewer support, popup policy, device margins and actual print scaling require manual browser/printer verification. Source prices are current references, not recorded acquisition costs. See [PDF regression suites](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--testing#pdf-and-browser-boundaries).
 
 ## Renderer module reference
 
@@ -186,4 +186,4 @@ This limitation must not be “fixed” by matching dimensions/material, treatin
 
 ---
 
-**Continue exploring:** [Validated plan inputs](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-optimization) · [PDF regression tests](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-testing#pdf-and-browser-boundaries) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)
+**Continue exploring:** [Validated plan inputs](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--optimization) · [PDF regression tests](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--testing#pdf-and-browser-boundaries) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)

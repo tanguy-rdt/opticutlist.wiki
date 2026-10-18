@@ -1,16 +1,16 @@
 <!-- Generated from docs/ by cd.yml. Edit the main repository, not this page. -->
 
-# Getting started
+# Developer setup
 
-[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / Start here
+[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / [Developer Guide](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--README) / Start here
 
-Read [AGENTS.md](https://github.com/tanguy-rdt/opticutlist/blob/master/AGENTS.md) and [ARCHITECTURE.md](https://github.com/tanguy-rdt/opticutlist/blob/master/ARCHITECTURE.md) before editing. The application is a browser-only Vue/TypeScript modular monolith, targeting a first stable 1.0 release. There is no backend, account service or cloud database to start.
+Read [AGENTS.md](https://github.com/tanguy-rdt/opticutlist/blob/master/AGENTS.md) and [ARCHITECTURE.md](https://github.com/tanguy-rdt/opticutlist/blob/master/ARCHITECTURE.md) before editing. The released browser application is a Vue/TypeScript modular monolith. Default development needs no backend. An optional Node.js service provides shared SQLite persistence for self-hosted builds; optimization stays in the browser.
 
 **On this page:** [Environment](#environment) · [Commands](#commands) · [Repository map](#repository-map) · [Contribution workflow](#contribution-workflow)
 
 ## Environment
 
-Use Node.js 24 from [.nvmrc](https://github.com/tanguy-rdt/opticutlist/blob/master/.nvmrc); [package.json](https://github.com/tanguy-rdt/opticutlist/blob/master/package.json) permits Node 22 or newer. The root [README](https://github.com/tanguy-rdt/opticutlist/blob/master/README.md) recommends npm 11+. Use the committed [package-lock.json](https://github.com/tanguy-rdt/opticutlist/blob/master/package-lock.json) for reproducible dependencies. IndexedDB and Web Workers are browser requirements; PDF preview additionally uses a locally bundled PDF.js worker.
+Use Node.js 24 from [.nvmrc](https://github.com/tanguy-rdt/opticutlist/blob/master/.nvmrc); [package.json](https://github.com/tanguy-rdt/opticutlist/blob/master/package.json) permits Node 22 or newer. Use the npm version supplied with your supported Node installation. Use the committed [package-lock.json](https://github.com/tanguy-rdt/opticutlist/blob/master/package-lock.json) for reproducible dependencies. IndexedDB and Web Workers are browser requirements; PDF preview additionally uses a locally bundled PDF.js worker.
 
 ```sh
 nvm use
@@ -40,7 +40,7 @@ For one regression suite:
 npm run test:unit -- src/application/inventory/__tests__/project-stock-service.spec.ts
 ```
 
-Run all four validation commands before committing; see [testing](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-testing). A build alone does not replace TypeScript checking or tests.
+Run all four validation commands before committing; see [testing](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--testing). A build alone does not replace TypeScript checking or tests.
 
 ## Repository map
 
@@ -72,14 +72,22 @@ Use schema-inferred types, branded IDs and complete-record validation. Empty num
 
 ## Build and hosting
 
-[Vite configuration](https://github.com/tanguy-rdt/opticutlist/blob/master/vite.config.ts) sets the Pages base and emits module workers as ES chunks. [CI](https://github.com/tanguy-rdt/opticutlist/blob/master/.github/workflows/ci.yml) currently runs Node setup, `npm ci`, lint, typecheck, tests and build. CI validates master pushes and PRs targeting master without publishing. [CD](https://github.com/tanguy-rdt/opticutlist/blob/master/.github/workflows/cd.yml) deploys Pages only after revalidating a stable version tag reachable from master; Wiki publication is independent. See [CI/CD and releases](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-ci-cd). Repository Pages settings and deployed runtime behavior were not verified in this audit. See the [discrepancy register](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-architecture#guidance-and-implementation-discrepancies).
+[Vite configuration](https://github.com/tanguy-rdt/opticutlist/blob/master/vite.config.ts) sets the Pages base and emits module workers as ES chunks. [CI](https://github.com/tanguy-rdt/opticutlist/blob/master/.github/workflows/ci.yml) currently runs Node setup, `npm ci`, lint, typecheck, tests and build. CI validates master pushes and PRs targeting master without publishing. [CD](https://github.com/tanguy-rdt/opticutlist/blob/master/.github/workflows/cd.yml) deploys Pages only after revalidating a stable version tag reachable from master; Wiki publication is independent. See [CI/CD and releases](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--ci-cd). Repository Pages settings and deployed runtime behavior were not verified in this audit. See the [discrepancy register](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--architecture#guidance-and-implementation-discrepancies).
 
-Local business data is not a backup. Before testing destructive workflows against useful data, use the supported transfers and understand their [backup limitations](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-persistence-and-json#backup-boundaries).
-
----
-
-**Continue exploring:** [Explore the application](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-features) · [Understand the architecture](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-architecture) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)
+Local business data is not a backup. Before testing destructive workflows against useful data, use the supported transfers and understand their [backup limitations](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--persistence-and-json#backup-boundaries).
 
 ## Optional self-hosted development
 
-The default commands above remain browser-only. With Node.js 24+, `npm run build:self-hosted` builds the matching frontend/service and `npm run start:self-hosted` runs both at `http://127.0.0.1:3000/opticutlist/`. See [Self-hosting](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage#self-hosted-storage) for the persistent database path, configuration, API and trusted-environment security limits.
+The default commands above remain browser-only. With Node.js 24+, build and start the matching frontend and service from the repository root:
+
+```sh
+npm ci
+npm run build:self-hosted
+npm run start:self-hosted
+```
+
+`npm run build:self-hosted` builds the matching frontend/service and `npm run start:self-hosted` runs both at `http://127.0.0.1:3000/opticutlist/`. See [Deployment and operations](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--deployment#run-the-service) for service configuration and [Storage internals](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--storage#self-hosted-storage) for API and transaction guarantees.
+
+---
+
+**Continue exploring:** [Explore the application](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--features) · [Understand the architecture](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--architecture) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)

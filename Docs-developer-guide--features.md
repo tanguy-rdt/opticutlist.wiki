@@ -2,9 +2,9 @@
 
 # Application & UI
 
-[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / Start here
+[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / [Developer Guide](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--README) / Start here
 
-This guide describes current screens, not a future product roadmap. [Architecture](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-architecture) maps routes and layers; [stock management](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-stock-management) explains inventory rules.
+This guide describes current screens, not a future product roadmap. [Architecture](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--architecture) maps routes and layers; [stock management](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--stock-management) explains inventory rules.
 
 **On this page:** [Home and Projects](#home-and-projects) · [Global Catalog](#global-catalog) · [Project Materials](#project-materials) · [Project Parts](#project-parts) · [Optimization](#optimization) · [Cutting Plans and PDF](#cutting-plans-and-pdf)
 
@@ -14,7 +14,7 @@ This guide describes current screens, not a future product roadmap. [Architectur
 
 [ProjectCreationDialog.vue](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/components/projects/ProjectCreationDialog.vue) validates the complete new project. Existing projects default to Materials when opened without an explicit tab. [ProjectWorkspace.vue](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/layouts/ProjectWorkspace.vue) shows All projects / actual project name and compact Materials / Parts / Optimization / Cutting Plans / Stock links. No sequential completion state is inferred. The shell remembers the last intentional Projects overview/workspace destination separately from the open project and remembers tabs in session state.
 
-[LegacyPartsPanel.vue](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/components/projects/LegacyPartsPanel.vue) exposes explicit review/adoption of unassigned historical Parts. Project deletion offers keeping current inventory or safe restoration, described in [stock management](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-stock-management#project-deletion).
+[LegacyPartsPanel.vue](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/components/projects/LegacyPartsPanel.vue) exposes explicit review/adoption of unassigned historical Parts. Project deletion offers keeping current inventory or safe restoration, described in [stock management](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--stock-management#project-deletion).
 
 ## Global Catalog
 
@@ -50,7 +50,7 @@ Selections autosave through serialized project-service writes. The right-hand pa
 
 [PartForm.vue](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/components/parts/PartForm.vue) restricts material choices to project membership and validates the complete Part. Grain is in Dimensions. Rotation is shown only for no grain constraint; hiding it retains the draft preference. Shared technical previews and errors do not change validation semantics. Create/update/delete/import success messages use shared toasts; failures remain actionable.
 
-[PartsJsonTransfer.vue](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/components/parts/PartsJsonTransfer.vue) previews rows and resolves material labels explicitly before atomic import. Read the [format reference](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-parts-json).
+[PartsJsonTransfer.vue](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/components/parts/PartsJsonTransfer.vue) previews rows and resolves material labels explicitly before atomic import. Read the [format reference](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--parts-json).
 
 ## Optimization
 
@@ -58,13 +58,13 @@ Selections autosave through serialized project-service writes. The right-hand pa
 
 The sidebar shows used panels, compact utilization bars and only the selected panel's placed copies, plus explicit unplaced demand and inspection. [PanelPlanView.vue](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/components/optimization/PanelPlanView.vue) integrates constrained editing and viewport controls. Overall dimensions are always visible; a toggle adds selected-copy dimensions and supported X/Y positions. There is no independent selected-cut workflow or inferred manufacturing sequence.
 
-Accepted edits are independently validated and automatically persisted. Undo/redo are transient; pending/failed writes block document access rather than exporting an older plan. [Optimization](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-optimization) describes ranking, finite supply and grain rules.
+Accepted edits are independently validated and automatically persisted. Undo/redo are transient; pending/failed writes block document access rather than exporting an older plan. [Optimization](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--optimization) describes ranking, finite supply and grain rules.
 
 ## Cutting Plans and PDF
 
 The Cutting Plans route uses the validated current result, including accepted edits. [CuttingPlansWorkspace.vue](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/components/optimization/CuttingPlansWorkspace.vue) displays an actual PDF.js preview and project-specific document settings. Cover title override, multiline description and PNG/JPEG image persist separately from the project name; paper A4/A3 and Portrait/Landscape are configurable. Portrait is the fallback.
 
-Print and Download PDF share generated bytes/settings with preview, with loading buttons and error feedback. Print opens a native browser PDF viewer; automatic printing is not promised. No success toast claims a file was saved. See [PDF generation](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-pdf-generation).
+Print and Download PDF share generated bytes/settings with preview, with loading buttons and error feedback. Print opens a native browser PDF viewer; automatic printing is not promised. No success toast claims a file was saved. See [PDF generation](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--pdf-generation).
 
 ## Project Stock: generated offcuts
 
@@ -76,12 +76,12 @@ Only checkboxes alter Keep/physical stock. Selecting/hovering never adds or remo
 
 [SettingsDialog.vue](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/components/settings/SettingsDialog.vue) is a native modal on the current page, with Appearance, Catalog and Stock sections. Light, Dark and System apply immediately and persist via localStorage. Closing preserves the active route/project.
 
-Catalog and Stock import/export live here, with preview/confirmation and error workflows. Successful imports notify active views through [data-import-revision.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/state/data-import-revision.ts) and [use-data-import-refresh.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/composables/use-data-import-refresh.ts). Project transfer is in Projects; Parts transfer is import-only in Parts. [Persistence and JSON](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-persistence-and-json) distinguishes these files from full backups.
+Catalog and Stock import/export live here, with preview/confirmation and error workflows. Successful imports notify active views through [data-import-revision.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/state/data-import-revision.ts) and [use-data-import-refresh.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/composables/use-data-import-refresh.ts). Project transfer is in Projects; Parts transfer is import-only in Parts. [Persistence and JSON](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--persistence-and-json) distinguishes these files from full backups.
 
 ## Developer workflow traces
 
-For each feature's UI entry, service calls, domain operations, actual write set, validation and failure paths, see [End-to-end workflows](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-workflows). This feature map remains the concise screen index rather than duplicating those sequences.
+For each feature's UI entry, service calls, domain operations, actual write set, validation and failure paths, see [End-to-end workflows](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--workflows). This feature map remains the concise screen index rather than duplicating those sequences.
 
 ---
 
-**Continue exploring:** [Follow implementation traces](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-workflows) · [Shared UI conventions](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-architecture#shared-ui-and-assets) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)
+**Continue exploring:** [Follow implementation traces](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--workflows) · [Shared UI conventions](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--architecture#shared-ui-and-assets) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)

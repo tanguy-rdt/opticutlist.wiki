@@ -2,11 +2,11 @@
 
 # Persistence overview
 
-[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / Data & persistence
+[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / [Developer Guide](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--README) / Data & persistence
 
-Use this page as the overview. The detailed [storage reference](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage) catalogs every physical table, key, index, transaction and upgrade path. The [JSON reference](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-json-formats) provides envelope/field contracts, processing diagrams, compatibility cases and a clearly separated future migration proposal.
+Use this page as the overview. The detailed [storage reference](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--storage) catalogs every physical table, key, index, transaction and upgrade path. The [JSON reference](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--json-formats) provides envelope/field contracts, processing diagrams, compatibility cases and a clearly separated future migration proposal.
 
-In the implemented browser mode, business records are stored exclusively in IndexedDB. Startup selects the backend through [explicit deployment configuration](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage#storage-deployment-modes); the optional [self-hosted service](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage#self-hosted-storage) uses SQLite and never silently falls back to the browser. [Repositories](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/persistence/repositories.ts) are application ports; [createLocalPersistence](https://github.com/tanguy-rdt/opticutlist/blob/master/src/infrastructure/persistence/local-database.ts) implements them with Dexie. Vue features receive guarded services through injection, not database connections.
+In the implemented browser mode, business records are stored exclusively in IndexedDB. Startup selects the backend through [explicit deployment configuration](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--storage#storage-deployment-modes); the optional [self-hosted service](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--storage#self-hosted-storage) uses SQLite and never silently falls back to the browser. [Repositories](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/persistence/repositories.ts) are application ports; [createLocalPersistence](https://github.com/tanguy-rdt/opticutlist/blob/master/src/infrastructure/persistence/local-database.ts) implements them with Dexie. Vue features receive guarded services through injection, not database connections.
 
 **On this page:** [Database and evolution](#database-and-evolution) · [Validated repository behavior](#validated-repository-behavior) · [Supported portable formats](#supported-portable-formats) · [Settings compatibility](#settings-compatibility) · [Backup boundaries](#backup-boundaries)
 
@@ -82,13 +82,13 @@ Import inserts dependency order in one transaction. Existing manual ranks are pr
 
 ### Stock transfer
 
-Read the [complete format example and safety rules](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-stock-json-format). The file contains referenced Material snapshots and strict StockItems, optionally `stockOrders`. Materials must already exist and match; they are checks, not material creation requests. Purchased stock requires its exact catalog dependency.
+Read the [complete format example and safety rules](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--stock-json-format). The file contains referenced Material snapshots and strict StockItems, optionally `stockOrders`. Materials must already exist and match; they are checks, not material creation requests. Purchased stock requires its exact catalog dependency.
 
 [stock-transfer-service.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/inventory/stock-transfer-service.ts) is atomic and insert-only: identical records are no-ops; conflicting IDs, missing dependencies or reserved historical identities block the entire import. Cutting offcuts require matching existing stock and recorded origin/audit history. Missing generated inventory cannot be recreated. Stock movements and quantities are never merged or reset.
 
 ### Parts import
 
-Read the [complete Parts JSON specification](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-parts-json). Rows use human-readable material labels and nominal `length`, `width`, `thickness`, not domain `lengthMm` keys or IDs. Every imported Part receives a new identity. Unique exact eligible labels can propose a material; ambiguous/missing labels require user mapping in preview.
+Read the [complete Parts JSON specification](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--parts-json). Rows use human-readable material labels and nominal `length`, `width`, `thickness`, not domain `lengthMm` keys or IDs. Every imported Part receives a new identity. Unique exact eligible labels can propose a material; ambiguous/missing labels require user mapping in preview.
 
 [parts-transfer-service.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/projects/parts-transfer-service.ts) rechecks project material membership and creates the whole batch plus ownership atomically. Reimporting intentionally creates another batch. There is no standalone Parts exporter to maintain; full project export is the portable project backup path.
 
@@ -112,4 +112,4 @@ These are recommendations, not existing migration behavior:
 
 ---
 
-**Continue exploring:** [IndexedDB reference](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage) · [JSON contracts](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-json-formats) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)
+**Continue exploring:** [IndexedDB reference](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--storage) · [JSON contracts](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--json-formats) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)

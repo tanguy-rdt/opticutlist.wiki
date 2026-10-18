@@ -2,7 +2,7 @@
 
 # Architecture
 
-[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / Architecture & domain
+[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / [Developer Guide](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--README) / Architecture & domain
 
 The authoritative decisions remain in [ARCHITECTURE.md](https://github.com/tanguy-rdt/opticutlist/blob/master/ARCHITECTURE.md) and [AGENTS.md](https://github.com/tanguy-rdt/opticutlist/blob/master/AGENTS.md). This guide maps those decisions to current code.
 
@@ -10,7 +10,7 @@ The authoritative decisions remain in [ARCHITECTURE.md](https://github.com/tangu
 
 ## Runtime system context
 
-The default production artifact is static HTML/CSS/ES modules. An optional [self-hosted build](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage#self-hosted-storage) serves those assets with a Node HTTP API and shared SQLite persistence; only service execution and storage move to the server. Vite's build bundles worker entry points and local PDF.js assets; a static host serves files, not application APIs. In default browser mode the origin/profile owns the database; reload reconstructs state from IndexedDB and a static host cannot recover evicted records. Self-hosted mode instead reloads shared records from the server API.
+The default production artifact is static HTML/CSS/ES modules. An optional [self-hosted build](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--storage#self-hosted-storage) serves those assets with a Node HTTP API and shared SQLite persistence; only service execution and storage move to the server. Vite's build bundles worker entry points and local PDF.js assets; a static host serves files, not application APIs. In default browser mode the origin/profile owns the database; reload reconstructs state from IndexedDB and a static host cannot recover evicted records. Self-hosted mode instead reloads shared records from the server API.
 
 ```mermaid
 flowchart TD
@@ -58,7 +58,7 @@ flowchart TD
 - **UI:** Vue components and typed injection helpers under [UI](https://github.com/tanguy-rdt/opticutlist/tree/master/src/ui). Konva and PDF.js belong to presentation, not to domain algorithms. The UI `use-project-service.ts` is a Vue injection helper; `application/projects/project-service.ts` owns business coordination.
 - **Workers:** [handle-optimization-request.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/infrastructure/optimization/handle-optimization-request.ts) validates messages and delegates to domain code. It has no inventory side effects.
 
-[main.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/app/main.ts) selects service execution once through [createConfiguredStorage](https://github.com/tanguy-rdt/opticutlist/blob/master/src/app/persistence.ts), supplies typed injection keys, creates router/Pinia and lazily imports the PDF renderer. Browser mode closes its database on unmount; server mode calls a fixed HTTP operation whitelist. The existing [Persistence contract](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/persistence/repositories.ts) remains an in-process transaction boundary; `LocalPersistence` is a compatibility alias. Unset/`browser` build-time `VITE_STORAGE_MODE` selects Dexie; `server` selects the optional shared SQLite service, with no fallback or automatic migration. See [Self-hosting](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage#self-hosted-storage) for API, transactions and deployment security.
+[main.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/app/main.ts) selects service execution once through [createConfiguredStorage](https://github.com/tanguy-rdt/opticutlist/blob/master/src/app/persistence.ts), supplies typed injection keys, creates router/Pinia and lazily imports the PDF renderer. Browser mode closes its database on unmount; server mode calls a fixed HTTP operation whitelist. The existing [Persistence contract](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/persistence/repositories.ts) remains an in-process transaction boundary; `LocalPersistence` is a compatibility alias. Unset/`browser` build-time `VITE_STORAGE_MODE` selects Dexie; `server` selects the optional shared SQLite service, with no fallback or automatic migration. See [Self-hosting](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--storage#self-hosted-storage) for API, transactions and deployment security.
 
 ## UI organization and migration
 
@@ -275,14 +275,14 @@ Material thumbnails come from preset identity and the validated [materials.json]
 
 Broad transactions simplify consistent cross-record checks but serialize more work than table-minimal transactions would. Strict reads protect against silent corruption but one bad record can block a list or transfer. Historical snapshots allow document reconstruction independent of live catalog edits but intentionally omit prices and external inventory ownership. Explicit defaults preserve legacy files without write-on-open migrations, at the cost of requiring normalized comparisons at use sites.
 
-See [storage reference](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage) for physical tables/transactions, [workflow reference](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-workflows) for per-feature write sets, and [maintenance](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-maintenance) for safe extension recipes.
+See [storage reference](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--storage) for physical tables/transactions, [workflow reference](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--workflows) for per-feature write sets, and [maintenance](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--maintenance) for safe extension recipes.
 
 ### Concrete adapter exceptions and review scope
 
 UI presentation adapters intentionally depend on PDF.js (`ui/pdf/pdf-preview.ts`) and Konva (`ui/canvas/plan-canvas.ts`). They render documents and scenes; neither accesses persistence. Cover-image decoding now goes through the existing PDF application service's optional `readCoverImage` port. [Bootstrap](https://github.com/tanguy-rdt/opticutlist/blob/master/src/app/main.ts) supplies the lazy [infrastructure decoder](https://github.com/tanguy-rdt/opticutlist/blob/master/src/infrastructure/pdf/cover-image.ts); UI has no direct infrastructure import. Application inputs use a structural file contract, not a Vue/DOM dependency. No decoder behavior or PDF output changes.
 
 
-Authoritative guidance and code should be read together. In particular, project-aware planning availability does not imply every legacy consumer uses the same query; the [stock call-path note](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-stock-management#call-path-difference-worth-reviewing) records one area for targeted regression review. Likewise transaction atomicity does not imply all live entity updates use optimistic concurrency or all history displays query every ledger type.
+Authoritative guidance and code should be read together. In particular, project-aware planning availability does not imply every legacy consumer uses the same query; the [stock call-path note](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--stock-management#call-path-difference-worth-reviewing) records one area for targeted regression review. Likewise transaction atomicity does not imply all live entity updates use optimistic concurrency or all history displays query every ledger type.
 ## Guidance and implementation discrepancies
 
 These are observations, not permission to weaken authoritative rules:
@@ -292,7 +292,7 @@ These are observations, not permission to weaken authoritative rules:
 | Root README says only shell/tooling exists | Feature directories implement project workflow, inventory, optimizer, transfers and PDF. README status is stale. |
 | Earlier developer guides said Pages deployment was commented out | The current [ci.yml](https://github.com/tanguy-rdt/opticutlist/blob/master/.github/workflows/ci.yml) is validation-only; [cd.yml](https://github.com/tanguy-rdt/opticutlist/blob/master/.github/workflows/cd.yml) independently owns tag-only Pages deployment and master Wiki publication. Live repository settings remain unverified. |
 | Historical root architecture passages describe manual project panel quantities/default one | [CuttingProject](https://github.com/tanguy-rdt/opticutlist/blob/master/src/domain/model/cutting-project.ts) retains `panelQuantities` for compatibility; new runs use demand-bounded catalog supply and actual stock counts. No current manual quantity controls. |
-| Earlier documentation describes Parts exchange downloads | Current AGENTS and [parts-json.md](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-parts-json) correctly say import-only; no exporter remains in [parts-transfer-service.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/projects/parts-transfer-service.ts). |
+| Earlier documentation describes Parts exchange downloads | Current AGENTS and [parts-json.md](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--parts-json) correctly say import-only; no exporter remains in [parts-transfer-service.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/projects/parts-transfer-service.ts). |
 | Older broad catalog descriptions exclude inventory creation | Current AGENTS explicitly permits confirmed Add to stock through guarded `StockRepository.addFromProduct`; catalog records remain unchanged. See [stock-repository.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/inventory/stock-repository.ts). |
 | Older entity summary mentions availability metadata as ordinary product UI | `availability` remains required in SupplierProduct for legacy validation/eligibility, but forms hide it and new records use `unknown`. Price is optional. |
 | Guidance names Playwright | No Playwright dependency, configuration or browser test command is currently provided. Vitest/jsdom tests do not establish real-browser layout behavior. |
@@ -306,4 +306,4 @@ The project optimizer is a bounded heuristic, not an exhaustive solver. Built-in
 
 ---
 
-**Continue exploring:** [Domain & business rules](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-domain-model) · [Trace a workflow](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-workflows) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)
+**Continue exploring:** [Domain & business rules](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--domain-model) · [Trace a workflow](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--workflows) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)

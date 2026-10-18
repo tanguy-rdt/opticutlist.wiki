@@ -2,9 +2,9 @@
 
 # Domain model & business rules
 
-[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / Architecture & domain
+[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / [Developer Guide](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--README) / Architecture & domain
 
-The runtime contracts are the strict Zod schemas in [src/domain/model](https://github.com/tanguy-rdt/opticutlist/tree/master/src/domain/model). This guide describes relationships; source schemas remain the exact field-level reference. See [persistence and JSON](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-persistence-and-json) for how records cross storage boundaries.
+The runtime contracts are the strict Zod schemas in [src/domain/model](https://github.com/tanguy-rdt/opticutlist/tree/master/src/domain/model). This guide describes relationships; source schemas remain the exact field-level reference. See [persistence and JSON](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--persistence-and-json) for how records cross storage boundaries.
 
 **On this page:** [Entity relationships](#entity-relationships) · [Grain and orientation](#grain-and-orientation) · [Provenance](#provenance) · [Schema field reference](#schema-field-reference) · [Invariant enforcement and failure consequences](#invariant-enforcement-and-failure-consequences)
 
@@ -53,7 +53,7 @@ Empty descriptions and missing optional fields are valid. Missing price means un
 
 Part creation/editing requires membership in the project's selected materials, including materials of eligible selected source references. [part-materials.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/projects/part-materials.ts) centralizes this derivation. Removing a material choice does not silently delete existing Parts; the UI surfaces compatibility issues. Legacy Parts without a project owner remain unassigned until explicit adoption; simply opening a project must not claim them.
 
-Project selection IDs express **intent**, not physical consumption or reservation. A stale selected Stock ID cannot establish ownership. The authoritative active allocation is `ProjectStock.consumed`; see [stock management](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-stock-management).
+Project selection IDs express **intent**, not physical consumption or reservation. A stale selected Stock ID cannot establish ownership. The authoritative active allocation is `ProjectStock.consumed`; see [stock management](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--stock-management).
 
 ## Grain and orientation
 
@@ -206,8 +206,8 @@ A schema alone cannot enforce every relationship: a valid SupplierProduct shape 
 
 **Deleted project:** explicit deletion choice → transaction-time safety review → remove owned demand/layout records → preserve receipts and named ledger audit. Keep and Restore have different physical results but both preserve provenance/history required by remaining inventory.
 
-The [storage ER diagram](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage#physical-relationship-diagram) shows all tables and keys; [workflow traces](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-workflows) show how these lifecycles execute.
+The [storage ER diagram](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--storage#physical-relationship-diagram) shows all tables and keys; [workflow traces](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--workflows) show how these lifecycles execute.
 
 ---
 
-**Continue exploring:** [Stock ownership](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-stock-management) · [Persistent records](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)
+**Continue exploring:** [Stock ownership](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--stock-management) · [Persistent records](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--storage) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)

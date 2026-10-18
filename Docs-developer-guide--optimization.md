@@ -2,7 +2,7 @@
 
 # Optimization engine
 
-[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / Optimization & inventory
+[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / [Developer Guide](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--README) / Optimization & inventory
 
 Read the authoritative [algorithm rules](https://github.com/tanguy-rdt/opticutlist/blob/master/AGENTS.md), especially the stable `largestAreaFirst` baseline. Optimization is pure and inventory-independent; persisting its accepted result is a separate inventory-affecting operation.
 
@@ -181,7 +181,7 @@ Used area sums finished placed rectangles. Panel area uses full physical panel d
 
 [dimensions.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/ui/canvas/dimensions.ts) always draws overall dimensions and optionally selected-copy oriented dimensions/X/Y positions from the panel origin. Annotation strokes/text are screen-sized and noninteractive. It does not invent a selected-cut concept or cutting sequence. Fit reserves annotation lanes; ordinary editing does not reset manual zoom.
 
-[Current-result service](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/plans/current-result-service.ts) validates/encodes and atomically replaces the current snapshot while reconciling inventory. Legacy/audited plans are retained. Cancellation and project changes invalidate stale queued writes; failed persistence must not expose an older plan as the current export. See [stock management](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-stock-management) and [testing](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-testing).
+[Current-result service](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/plans/current-result-service.ts) validates/encodes and atomically replaces the current snapshot while reconciling inventory. Legacy/audited plans are retained. Cancellation and project changes invalidate stale queued writes; failed persistence must not expose an older plan as the current export. See [stock management](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--stock-management) and [testing](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--testing).
 
 ## Offcuts, editing history and visual transforms
 
@@ -210,8 +210,8 @@ UI zoom is pixels per mm plus translation in [viewport.ts](https://github.com/ta
 - Very large valid demand can be computationally expensive and rendered output can be large. Worker cancellation uses termination, not cooperative checkpoints inside the synchronous algorithm.
 - Historical diagnostics are compact; reconstruction can distinguish saved specific reasons but does not invent a full manufacturing sequence.
 
-Before changing scoring or adding a strategy, follow [maintenance](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-maintenance#modify-an-optimization-rule) and update authoritative decisions where required.
+Before changing scoring or adding a strategy, follow [maintenance](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--maintenance#modify-an-optimization-rule) and update authoritative decisions where required.
 
 ---
 
-**Continue exploring:** [Result reconciliation](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-stock-management) · [From plans to documents](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-pdf-generation) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)
+**Continue exploring:** [Result reconciliation](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--stock-management) · [From plans to documents](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--pdf-generation) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)

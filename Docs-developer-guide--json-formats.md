@@ -2,9 +2,9 @@
 
 # JSON formats & compatibility
 
-[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / Import & compatibility
+[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / [Developer Guide](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--README) / Import & compatibility
 
-This document specifies implemented exchange boundaries and a separately labeled future compatibility proposal. [Storage](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage) describes IndexedDB versions; portable file versions are independent. Existing complete row examples remain in [Parts JSON](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-parts-json) and [Stock JSON](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-stock-json-format).
+This document specifies implemented exchange boundaries and a separately labeled future compatibility proposal. [Storage](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--storage) describes IndexedDB versions; portable file versions are independent. Existing complete row examples remain in [Parts JSON](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--parts-json) and [Stock JSON](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--stock-json-format).
 
 **On this page:** [Envelope fields](#envelope-fields) · [Project format: ownership plus dependencies](#project-format-ownership-plus-dependencies) · [Catalog format: remapped insert-only references](#catalog-format-remapped-insert-only-references) · [Stock format: exact identities and dependency preservation](#stock-format-exact-identities-and-dependency-preservation) · [Compatibility matrix: implemented behavior](#compatibility-matrix-implemented-behavior) · [Proposed compatibility architecture — not implemented](#proposed-compatibility-architecture--not-implemented)
 
@@ -42,7 +42,7 @@ Array fields can be empty where their schemas permit; every referenced dependenc
 
 ### Shared entity payloads
 
-These are complete entity fields, not arbitrary patches. See [domain schema reference](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-domain-model#schema-field-reference) for lengths and enums.
+These are complete entity fields, not arbitrary patches. See [domain schema reference](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--domain-model#schema-field-reference) for lengths and enums.
 
 | Entity payload | Required | Optional |
 | --- | --- | --- |
@@ -142,7 +142,7 @@ The transaction-time `inspect` in [stock-transfer-service.ts](https://github.com
 4. Cutting provenance is an identical **existing** StockItem with a live project or deleted-project audit, plan origin and matching immutable creation snapshot.
 5. Incoming ordering does not overwrite a different live local order.
 
-Only new independent manual/purchased records are inserted. Identical records are no-ops, not quantity increments. Absent generated offcuts cannot be recreated from this file, even if a convincing-looking project ID is supplied. See the [full example](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-stock-json-format).
+Only new independent manual/purchased records are inserted. Identical records are no-ops, not quantity increments. Absent generated offcuts cannot be recreated from this file, even if a convincing-looking project ID is supplied. See the [full example](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--stock-json-format).
 
 ## Parts format: material mapping and new owned records
 
@@ -194,4 +194,4 @@ Only introduce version 2 when semantics genuinely require it; accepting arbitrar
 
 ---
 
-**Continue exploring:** [Parts import example](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-parts-json) · [Stock exchange example](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-stock-json-format) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)
+**Continue exploring:** [Parts import example](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--parts-json) · [Stock exchange example](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--stock-json-format) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)

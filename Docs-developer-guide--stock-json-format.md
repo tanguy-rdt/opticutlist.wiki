@@ -2,7 +2,7 @@
 
 # Stock JSON exchange
 
-[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / Import & compatibility
+[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / [Developer Guide](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--README) / Import & compatibility
 
 Settings → Stock exports `stock.oclstock.json` as readable UTF-8 JSON. Import accepts this extension or legacy/general `.json` names; contents, not filenames, determine compatibility.
 
@@ -69,4 +69,4 @@ These are presentation preferences, separate from StockItems and movement histor
 
 ---
 
-**Continue exploring:** [Stock lifecycle](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-stock-management) · [Identity rules](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-json-formats#stock-format-exact-identities-and-dependency-preservation) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)
+**Continue exploring:** [Stock lifecycle](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--stock-management) · [Identity rules](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--json-formats#stock-format-exact-identities-and-dependency-preservation) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)

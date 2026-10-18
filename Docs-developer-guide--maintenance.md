@@ -2,9 +2,9 @@
 
 # Safe contribution guide
 
-[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / Development & reference
+[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / [Developer Guide](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--README) / Development & reference
 
-These are developer procedures, not implemented new features. They apply the current [AGENTS.md](https://github.com/tanguy-rdt/opticutlist/blob/master/AGENTS.md) constraints to the audited code. Start with [architecture](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-architecture), then identify the owning service and test boundary before editing. Obtain approval before changing fundamental architecture or domain invariants.
+These are developer procedures, not implemented new features. They apply the current [AGENTS.md](https://github.com/tanguy-rdt/opticutlist/blob/master/AGENTS.md) constraints to the audited code. Start with [architecture](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--architecture), then identify the owning service and test boundary before editing. Obtain approval before changing fundamental architecture or domain invariants.
 
 **On this page:** [Introduce a domain field](#introduce-a-domain-field) · [Add a Dexie table or migration](#add-a-dexie-table-or-migration) · [Modify an optimization rule](#modify-an-optimization-rule) · [Change stock reconciliation](#change-stock-reconciliation) · [Evolve a JSON exchange schema](#evolve-a-json-exchange-schema) · [Review and completion checklist](#review-and-completion-checklist)
 
@@ -22,7 +22,7 @@ Relevant examples: optional project `description`, `cuttingSettings`, `pdfSettin
 
 ## Add a Dexie table or migration
 
-Source: [local-database.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/infrastructure/persistence/local-database.ts), [repository ports](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/persistence/repositories.ts), [storage reference](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage).
+Source: [local-database.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/infrastructure/persistence/local-database.ts), [repository ports](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/persistence/repositories.ts), [storage reference](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--storage).
 
 1. Define whether the new data is an entity, an embedded value, presentation metadata or derived state. Avoid a table for something already safely computed.
 2. Add a typed repository to application ports and a strict runtime schema. Select primary key/indexes from actual query requirements; most current guards scan arrays/lists.
@@ -64,7 +64,7 @@ Never restore global stock merely to make a project selection warning disappear.
 1. Identify the exact format/envelope and its version field; Parts uses `version`, other transfers use `schemaVersion`, saved contents use `formatVersion`.
 2. Review strict schema consumers, preview and transaction-time revalidation. A field optional in a form may still be required in the legacy portable contract (`availability`).
 3. For additive optional fields, prove absent behavior and old file import. For incompatible semantics, design a versioned reader explicitly; current code has no migration registry.
-4. Use the [proposed compatibility architecture](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-json-formats#proposed-compatibility-architecture--not-implemented) only as a proposal. Do not document or silently implement a converter that does not exist.
+4. Use the [proposed compatibility architecture](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--json-formats#proposed-compatibility-architecture--not-implemented) only as a proposal. Do not document or silently implement a converter that does not exist.
 5. Preserve all identity relationships before/after remapping, including compact-tree Part references, historical source IDs and currentResultId. Physical Stock import intentionally refuses the project/catalog remapping policy.
 6. Preview without writes, require explicit consent, then reread/revalidate/insert atomically. Export must not mutate business entities.
 7. Maintain old-file fixtures and invalid cases. Test unknown fields, unsupported versions, duplicate IDs, reserved historical identities, matching versus conflicting snapshots and rollback.
@@ -107,4 +107,4 @@ Run the four required validation commands, inspect the staged diff, create one s
 
 ---
 
-**Continue exploring:** [Validation conventions](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-testing) · [Contribution checklist](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-getting-started#contribution-workflow) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)
+**Continue exploring:** [Validation conventions](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--testing) · [Contribution checklist](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--getting-started#contribution-workflow) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)

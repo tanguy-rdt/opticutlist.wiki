@@ -2,7 +2,7 @@
 
 # CI/CD & releases
 
-[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / Development & reference
+[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / [Developer Guide](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--README) / Development & reference
 
 Exactly two native GitHub Actions workflows own automation: [CI](https://github.com/tanguy-rdt/opticutlist/blob/master/.github/workflows/ci.yml) validates changes; [CD](https://github.com/tanguy-rdt/opticutlist/blob/master/.github/workflows/cd.yml) has four independent jobs for Pages deployment, GHCR images, standalone release archives and Wiki publication. Their triggers, conditions and shell checks are defined directly in YAML.
 
@@ -45,7 +45,7 @@ The build targets `linux/amd64` and `linux/arm64` in one Buildx publication, wit
 
 To make releases anonymously installable, open the owner's **Packages → opticutlist → Package settings → Change visibility → Public** after first publication. Packages may initially be private even for a public source repository. Confirm that the package is connected to this repository and that its Actions access permits this repository to write. Organization package policies can also restrict publication. No personal access token or visibility-changing API script is used. See [GitHub Container registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry).
 
-Existing release tags are not backfilled automatically by adding this workflow. A maintainer must publish a new intended release tag through the established release process; this implementation task does not create/push tags or publish images. Do not repoint a release tag to ship different source under the same version. See [Docker and Portainer installation](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage#standalone-docker-deployment) for pulls, configuration, backups and upgrades.
+Existing release tags are not backfilled automatically by adding this workflow. A maintainer must publish a new intended release tag through the established release process; this implementation task does not create/push tags or publish images. Do not repoint a release tag to ship different source under the same version. See [Docker and Portainer installation](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--deployment#standalone-docker-deployment) for pulls, configuration, backups and upgrades.
 
 ## Standalone release archives
 
@@ -53,7 +53,7 @@ The independent `standalone` job reuses `verify-release` for stable and SemVer p
 
 Only this job has `contents: write`. The built-in token reaches only the final release step; no PAT, new workflow or application service is introduced. Pages, GHCR and Wiki have no dependency on archive publication. No release is created/published during local validation.
 
-The packager stages an explicit runtime allowlist in a temporary directory and uses the existing `tar` tool for `.tar.gz`. It includes no Node binary, database, source checkout, dev toolchain or native npm module. It checks compiled imports so a new SSR dependency must be deliberately packaged. Archive tests run independently with only bundled Zod, a writable external home/data directory and the host's Node 24+ runtime. Local verification covers macOS ARM64; the hosted release job gates attachment on the same tests on Linux x64. Windows and other combinations remain unverified. See [installation and upgrades](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage#standalone-archive).
+The packager stages an explicit runtime allowlist in a temporary directory and uses the existing `tar` tool for `.tar.gz`. It includes no Node binary, database, source checkout, dev toolchain or native npm module. It checks compiled imports so a new SSR dependency must be deliberately packaged. Archive tests run independently with only bundled Zod, a writable external home/data directory and the host's Node 24+ runtime. Local verification covers macOS ARM64; the hosted release job gates attachment on the same tests on Linux x64. Windows and other combinations remain unverified. See [installation and upgrades](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--deployment#standalone-archive).
 
 For a local artifact (no publication):
 
@@ -67,7 +67,7 @@ OCL_TEST_ARCHIVE="$PWD/dist-standalone/opticutlist-local-self-hosted.tar.gz" npm
 - **Pages source:** GitHub Actions.
 - **Environment:** retain `github-pages`, its protection/reviewer rules and permission for `v*` release tags. A master-only deployment rule blocks releases.
 - **Permissions:** workflows default to read-only contents. Only Pages receives `pages: write` and `id-token: write`; only Docker receives `packages: write` alongside `contents: read`; only standalone release attachment receives `contents: write`. The built-in token authenticates registry login, without entering npm commands or image build arguments; no new secret/PAT is needed.
-- **Wiki secret:** retain `WIKI_PUBLISH_TOKEN`; see [Wiki authentication](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-wiki-publishing#configure-authentication). No new credentials are required.
+- **Wiki secret:** retain `WIKI_PUBLISH_TOKEN`; see [Wiki authentication](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--wiki-publishing#configure-authentication). No new credentials are required.
 - **Wiki setup:** enable and initialize the separate Wiki repository; preserve/rename conflicting manual Home/sidebar pages before first publication.
 
 Wiki parsing, validation, ownership checks and commits run without its token. Only clone/push steps receive it through the existing `GIT_ASKPASS` helper. Asset allowlists, path checks, the manifest and manual-page safeguards are unchanged. Pages, Docker, standalone archives and Wiki have separate concurrency groups and no dependencies on one another. Docker publication serializes per release ref; registry logout is handled by the login action. No registry credential is passed as a Docker build argument, secret or image label.
@@ -83,7 +83,7 @@ Wiki parsing, validation, ownership checks and commits run without its token. On
 | GHCR publication denied / anonymous pull fails | Repository package-write policy, package Actions access, and Public visibility; do not add a PAT workaround |
 | ARM64 build fails | Inspect the QEMU/Buildx build log and locked native package availability; do not publish a falsely advertised platform |
 | Wiki skipped | Relevant paths changed on master; inspect GitHub's native path-filter limits |
-| Wiki initialization/authentication error | Follow [Wiki troubleshooting](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-wiki-publishing#troubleshooting), then rerun the original documentation-push job |
+| Wiki initialization/authentication error | Follow [Wiki troubleshooting](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--wiki-publishing#troubleshooting), then rerun the original documentation-push job |
 
 ```sh
 npm run test:unit -- scripts/wiki/__tests__
@@ -94,4 +94,4 @@ Validate YAML, embedded Bash and event conditions before committing workflow cha
 
 ---
 
-**Continue exploring:** [Wiki authoring & publishing](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-wiki-publishing) · [Testing](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-testing) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)
+**Continue exploring:** [Wiki authoring & publishing](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--wiki-publishing) · [Testing](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--testing) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)

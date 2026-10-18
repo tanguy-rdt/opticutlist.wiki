@@ -2,7 +2,7 @@
 
 # Stock lifecycle & reconciliation
 
-[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / Optimization & inventory
+[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / [Developer Guide](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--README) / Optimization & inventory
 
 Physical stock is an identity-based inventory system, not a collection of catalog availability estimates. Start with [StockItem](https://github.com/tanguy-rdt/opticutlist/blob/master/src/domain/model/stock-item.ts), [ProjectStock](https://github.com/tanguy-rdt/opticutlist/blob/master/src/domain/model/project-stock.ts), the [guarded stock repository](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/inventory/stock-repository.ts) and [project-stock-service.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/inventory/project-stock-service.ts).
 
@@ -68,13 +68,13 @@ Recommended failure regression: force the final ledger write to fail after sourc
 - **Keep current stock** retains current physical inventory and historical events.
 - **Restore initial stock** is all-or-nothing. Modified/consumed/externally referenced offcuts, disagreeing source history or unsafe source restoration block deletion in that mode.
 
-Successful deletion removes owned Parts, plan payloads/summaries and the current result reference. It retains immutable receipts and a named `deletedProject` audit in ProjectStock, clearing active offcut entries. Guarded project creation reserves the archived identity, and deleted projects must not be reconciled again. The separate import-path reservation gap is recorded in the [JSON audit risks](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-json-formats#source-level-compatibility-risks-to-verify). Other projects and shared catalog records are not cascaded.
+Successful deletion removes owned Parts, plan payloads/summaries and the current result reference. It retains immutable receipts and a named `deletedProject` audit in ProjectStock, clearing active offcut entries. Guarded project creation reserves the archived identity, and deleted projects must not be reconciled again. The separate import-path reservation gap is recorded in the [JSON audit risks](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--json-formats#source-level-compatibility-risks-to-verify). Other projects and shared catalog records are not cascaded.
 
 A deletion preview is not authorization to skip transaction-time checks: inventory can change after preview.
 
 ## Exchanges, ordering and edge cases
 
-[Stock exchange](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-stock-json-format) exports identity/provenance and matching Material snapshots, not movement history. Import accepts new independent manual/purchase stock and exact existing records; conflicts/history-reserved missing IDs block the whole file. It cannot recreate consumed sources or absent generated offcuts and is not an inventory audit backup.
+[Stock exchange](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--stock-json-format) exports identity/provenance and matching Material snapshots, not movement history. Import accepts new independent manual/purchase stock and exact existing records; conflicts/history-reserved missing IDs block the whole file. It cannot recreate consumed sources or absent generated offcuts and is not an inventory audit backup.
 
 [stock-order.ts](https://github.com/tanguy-rdt/opticutlist/blob/master/src/application/inventory/stock-order.ts) stores material-keyed display order separately. Reordering cannot change quantity, source, eligibility or reconciliation. Identical-dimension StockItems remain distinct throughout ordering, project selection, optimizer allocation and transfer.
 
@@ -124,4 +124,4 @@ flowchart TD
 
 ---
 
-**Continue exploring:** [Transaction trace](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-storage#stock-reconciliation-transaction-trace) · [Stock exchange contract](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-stock-json-format) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)
+**Continue exploring:** [Transaction trace](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--storage#stock-reconciliation-transaction-trace) · [Stock exchange contract](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--stock-json-format) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)

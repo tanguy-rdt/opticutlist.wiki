@@ -2,7 +2,7 @@
 
 # Parts JSON import
 
-[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / Import & compatibility
+[Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home) / [Developer Guide](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--README) / Import & compatibility
 
 Parts → **New part ▾ → Import parts** accepts UTF-8 `.oclparts.json` and legacy `.json` files, validates a file, previews its rows and requires confirmation.
 Existing files remain supported. Standalone Parts export is no longer available; use full project export for project backups.
@@ -77,4 +77,4 @@ is unchanged.
 
 ---
 
-**Continue exploring:** [Import processing](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-json-formats#parts-format-material-mapping-and-new-owned-records) · [Parts UI](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-features#project-parts) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)
+**Continue exploring:** [Import processing](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--json-formats#parts-format-material-mapping-and-new-owned-records) · [Parts UI](https://github.com/tanguy-rdt/opticutlist/wiki/Docs-developer-guide--features#project-parts) · [Documentation home](https://github.com/tanguy-rdt/opticutlist/wiki/Home)
